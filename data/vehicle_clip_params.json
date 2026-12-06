@@ -1,0 +1,1767 @@
+{
+ "defaults": {
+  "clip_capacity": 1,
+  "drum": false,
+  "short_reload_s": 1.0
+ },
+ "game_version": "2.4.1.1",
+ "generated": "2026-11-23",
+ "schema": "vehicle_clip_params/1",
+ "source": "客户端资源包 scripts/item_defs/vehicles/*.xml",
+ "vehicles": {
+  "china:Ch07_Vickers_MkE_Type_BT26": {
+   "aim_time_s": 1.9,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 0.625,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "china:Ch24_Type64_SH": {
+   "aim_time_s": 1.5,
+   "burst_count": 2,
+   "burst_interval_s": 0.5,
+   "clip_capacity": 6,
+   "drum": false,
+   "short_reload_s": 1.75,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "china:Ch52_WZ_122_6_F3": {
+   "aim_time_s": 2.9,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 5.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "china:Ch66_121_2_Ziqiang": {
+   "aim_time_s": 2.0,
+   "burst_count": 2,
+   "burst_interval_s": 0.75,
+   "clip_capacity": 2,
+   "drum": false,
+   "short_reload_s": 0.75,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "china:Ch67_BZ_79": {
+   "aim_time_s": 2.8,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "china:Ch68_PGZ_70": {
+   "aim_time_s": 1.8,
+   "clip_capacity": 40,
+   "drum": false,
+   "short_reload_s": 0.1,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "china:Ch70_PTZ_78": {
+   "aim_time_s": 2.4,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "china:Ch71_WZ_219": {
+   "aim_time_s": 1.8,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "china:Ch74_Waffentrager_15": {
+   "aim_time_s": 1.8,
+   "clip_capacity": 4,
+   "drum": true,
+   "short_reload_s": 3.501,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz02_TVP_T50": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 1.796,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz04_T50_51": {
+   "aim_time_s": 2.1,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 1.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz07_TVP_46": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 1.796,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz08_T_25": {
+   "aim_time_s": 2.4,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 1.333,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz10_LT_vz38": {
+   "aim_time_s": 1.5,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz13_T_27": {
+   "aim_time_s": 2.2,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 1.796,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz14_Skoda_T-56": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 2,
+   "drum": false,
+   "short_reload_s": 3.501,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz14_Skoda_T-56_WT24_3Dst": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 2,
+   "drum": false,
+   "short_reload_s": 3.501,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz16_TNH_T_vz51": {
+   "aim_time_s": 3.1,
+   "clip_capacity": 2,
+   "drum": false,
+   "short_reload_s": 2.727,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz17_Vz_55": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 2,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz17_Vz_55_CN": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 2,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz18_TNH_105_1000": {
+   "aim_time_s": 2.8,
+   "clip_capacity": 2,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz23_Skoda_T_17": {
+   "aim_time_s": 1.9,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 1.333,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz24_Vz_64_Blesk": {
+   "aim_time_s": 2.5,
+   "clip_capacity": 160,
+   "drum": false,
+   "short_reload_s": 0.02,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz28_LPT_67_Selma": {
+   "aim_time_s": 2.2,
+   "clip_capacity": 88,
+   "drum": false,
+   "short_reload_s": 0.036,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz30_TBT": {
+   "aim_time_s": 2.8,
+   "clip_capacity": 2,
+   "drum": false,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz32_Vz_58_Koncept": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 3.75,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz33_Vz_68_Squall": {
+   "aim_time_s": 2.2,
+   "clip_capacity": 100,
+   "drum": false,
+   "short_reload_s": 0.036,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz34_Vz_71_Tesak": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 64,
+   "drum": false,
+   "short_reload_s": 0.05,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz36_Jezevec": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 6,
+   "drum": true,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz39_STMP_Vz_62_Jasan": {
+   "aim_time_s": 2.2,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 1.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "czech:Cz46_Vz_63P": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 2,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F02_D1": {
+   "aim_time_s": 1.5,
+   "burst_count": 5,
+   "burst_interval_s": 0.133,
+   "clip_capacity": 30,
+   "drum": false,
+   "short_reload_s": 0.133,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F08_AMX_50_100": {
+   "aim_time_s": 2.5,
+   "clip_capacity": 6,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F08_AMX_50_100_IGR": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 6,
+   "drum": false,
+   "short_reload_s": 2.727,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F09_AMX_50_120": {
+   "aim_time_s": 2.5,
+   "clip_capacity": 6,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F106_Panhard_EBR_75_Mle1954": {
+   "aim_time_s": 1.2,
+   "clip_capacity": 2,
+   "drum": false,
+   "short_reload_s": 1.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F106_Panhard_EBR_75_Mle1954_siege_mode": {
+   "aim_time_s": 1.2,
+   "clip_capacity": 2,
+   "drum": false,
+   "short_reload_s": 1.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F10_AMX_50B": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F10_AMX_50B_fallout": {
+   "aim_time_s": 2.5,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F114_Projet_4_1": {
+   "aim_time_s": 2.2,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 4.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F116_Bat_Chatillon_Bourrasque": {
+   "aim_time_s": 3.5,
+   "clip_capacity": 2,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F116_Bat_Chatillon_Bourrasque_DV": {
+   "aim_time_s": 3.5,
+   "clip_capacity": 2,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F118_Char_Mle_75": {
+   "aim_time_s": 2.8,
+   "burst_count": 3,
+   "burst_interval_s": 0.5,
+   "clip_capacity": 6,
+   "drum": false,
+   "short_reload_s": 3.501,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F118_Char_Mle_75_siege_mode": {
+   "aim_time_s": 3.5,
+   "burst_count": 3,
+   "burst_interval_s": 0.6,
+   "clip_capacity": 6,
+   "drum": false,
+   "short_reload_s": 3.501,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F119_Char_Murat": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F120_Projet_Louis": {
+   "aim_time_s": 1.6,
+   "clip_capacity": 8,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F122_VCS_6x6_TS90": {
+   "aim_time_s": 1.8,
+   "clip_capacity": 2,
+   "drum": false,
+   "short_reload_s": 1.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F130_Sentinelle": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 2,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F134_Lorraine_120_Alby": {
+   "aim_time_s": 2.8,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F135_AS_XX_40_t": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 2.6,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F136_AMX_67_Imbattable": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F140_Fantome": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 3.501,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F140_Fantome_siege_mode": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 3.501,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F141_Durendal": {
+   "aim_time_s": 2.9,
+   "burst_count": 2,
+   "burst_interval_s": 0.5,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 4.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F143_Fauteur": {
+   "aim_time_s": 1.9,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "france:F145_Scarabee": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 4.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F147_AMX29_Belier": {
+   "aim_time_s": 2.6,
+   "clip_capacity": 2,
+   "drum": true,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F15_AMX_12t": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F16_AMX_13_75": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F17_AMX_13_90": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F17_AMX_13_90_IGR": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.206,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F18_Bat_Chatillon25t": {
+   "aim_time_s": 2.4,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 2.727,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F18_Bat_Chatillon25t_7x7": {
+   "aim_time_s": 2.4,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 2.727,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F18_Bat_Chatillon25t_IGR": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 2.727,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F19_Lorraine40t": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F30_RenaultFT_AC": {
+   "aim_time_s": 1.7,
+   "burst_count": 2,
+   "burst_interval_s": 0.343,
+   "clip_capacity": 10,
+   "drum": false,
+   "short_reload_s": 0.343,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F35_AMX_AC_Mle1946": {
+   "aim_time_s": 2.6,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F36_AMX_AC_Mle1948": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F36_AMX_AC_Mle1948_FL": {
+   "aim_time_s": 2.6,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F37_AMX50_Foch": {
+   "aim_time_s": 2.5,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.4,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F38_Bat_Chatillon155_58": {
+   "aim_time_s": 4.5,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 10.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F43_AMC_35_SH": {
+   "aim_time_s": 1.2,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 1.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F43_AMC_35_SH_siege_mode": {
+   "aim_time_s": 1.2,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 1.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F64_AMX_50Fosh_155": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 5.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F64_AMX_50Fosh_B": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 6,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F64_AMX_50Fosh_B_7x7": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 6,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F69_AMX13_57_100": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 8,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F69_AMX13_57_100_GrandFinal": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 8,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F75_Char_de_25t": {
+   "aim_time_s": 2.1,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 2.727,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F84_Somua_SM": {
+   "aim_time_s": 2.4,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 2.25,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F85_M4A1_FL10": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 1.75,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F87_Batignolles-Chatillon_12t": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F88_AMX_13_105": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 2.727,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F88_AMX_13_105_7x7": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 2.727,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F97_ELC_EVEN_90": {
+   "aim_time_s": 2.9,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "france:F97_ELC_EVEN_90_FL": {
+   "aim_time_s": 2.9,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "germany:G06_PzII": {
+   "aim_time_s": 1.8,
+   "burst_count": 2,
+   "burst_interval_s": 0.133,
+   "clip_capacity": 10,
+   "drum": false,
+   "short_reload_s": 0.133,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "germany:G108_PzKpfwII_AusfD": {
+   "aim_time_s": 1.4,
+   "burst_count": 2,
+   "burst_interval_s": 0.214,
+   "clip_capacity": 10,
+   "drum": false,
+   "short_reload_s": 0.214,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "germany:G151_Pz_Sfl_IC": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "germany:G185_Leopard_120_Verbessert": {
+   "aim_time_s": 1.6,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "germany:G187_Taschenratte": {
+   "aim_time_s": 1.9,
+   "burst_count": 2,
+   "burst_interval_s": 0.5,
+   "clip_capacity": 2,
+   "drum": false,
+   "short_reload_s": 0.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "germany:G188_LeKpz_Borkenkafer": {
+   "aim_time_s": 1.4,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "germany:G189_Hirschkafer": {
+   "aim_time_s": 1.4,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "germany:G197_Pz_Kpfw_Neu": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "germany:G197_Pz_Kpfw_Neu_siege_mode": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "germany:G24_VK3002DB_SH": {
+   "aim_time_s": 2.5,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "germany:G25_PzII_Luchs": {
+   "aim_time_s": 1.8,
+   "burst_count": 2,
+   "burst_interval_s": 0.167,
+   "clip_capacity": 10,
+   "drum": false,
+   "short_reload_s": 0.167,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "germany:G26_VK1602": {
+   "aim_time_s": 1.7,
+   "burst_count": 3,
+   "burst_interval_s": 0.143,
+   "clip_capacity": 12,
+   "drum": false,
+   "short_reload_s": 0.143,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "germany:G36_PzII_J": {
+   "aim_time_s": 1.4,
+   "burst_count": 2,
+   "burst_interval_s": 0.133,
+   "clip_capacity": 10,
+   "drum": false,
+   "short_reload_s": 0.133,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "germany:G63_PzI_ausf_C": {
+   "aim_time_s": 1.6,
+   "burst_count": 2,
+   "burst_interval_s": 0.167,
+   "clip_capacity": 10,
+   "drum": false,
+   "short_reload_s": 0.167,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "germany:G82_Pz_II_AusfG": {
+   "aim_time_s": 1.9,
+   "burst_count": 2,
+   "burst_interval_s": 0.167,
+   "clip_capacity": 8,
+   "drum": false,
+   "short_reload_s": 0.167,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "germany:G98_WT_auf_E_100_Phonix": {
+   "aim_time_s": 1.5,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "germany:G98_Waffentrager_E100": {
+   "aim_time_s": 1.5,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "germany:G98_Waffentrager_E100_CFE_T": {
+   "aim_time_s": 1.8,
+   "clip_capacity": 4,
+   "drum": true,
+   "short_reload_s": 3.501,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "germany:G98_Waffentrager_E100_P": {
+   "aim_time_s": 1.5,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "germany:G98_Waffentrager_E100_WO": {
+   "aim_time_s": 1.5,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It05_Carro_L6_40": {
+   "aim_time_s": 1.6,
+   "burst_count": 3,
+   "burst_interval_s": 0.25,
+   "clip_capacity": 12,
+   "drum": false,
+   "short_reload_s": 0.25,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It08_Progetto_M40_mod_65": {
+   "aim_time_s": 2.2,
+   "clip_capacity": 4,
+   "drum": true,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It08_Progetto_M40_mod_65_bob": {
+   "aim_time_s": 2.2,
+   "clip_capacity": 4,
+   "drum": true,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It12_Prototipo_Standard_B": {
+   "aim_time_s": 1.9,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It13_Progetto_M35_mod_46": {
+   "aim_time_s": 2.1,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It13_Progetto_M35_mod_46_LE": {
+   "aim_time_s": 2.1,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It14_P44_Pantera": {
+   "aim_time_s": 2.2,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It15_Rinoceronte": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 4.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It17_Progetto_CC55_mod_54": {
+   "aim_time_s": 2.5,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 3.501,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It18_Progetto_C45_mod_71": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It19_Progetto_C50_mod_66": {
+   "aim_time_s": 2.4,
+   "clip_capacity": 4,
+   "drum": true,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It20_Carro_Combattimento_45t": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 4,
+   "drum": true,
+   "short_reload_s": 4.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It21_Lion": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 4,
+   "drum": true,
+   "short_reload_s": 4.501,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It23_CC_3": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 8.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It23_CC_3_7x7": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 8.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It24_Controcarro_1_Mk2": {
+   "aim_time_s": 2.5,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 6.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It26_CC_56": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 7.001,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It30_CC_mod_64_Prem": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 6.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It31_CC_67_B": {
+   "aim_time_s": 2.4,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 5.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It33_Prototipo_6": {
+   "aim_time_s": 2.5,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It34_Toro": {
+   "aim_time_s": 2.5,
+   "clip_capacity": 4,
+   "drum": true,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It36_Progetto_C45_mod_71_M": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It38_Donnola": {
+   "aim_time_s": 2.0,
+   "burst_count": 3,
+   "burst_interval_s": 0.3,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 0.3,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It39_Coccodrillo": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 5.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It40_Predatore": {
+   "aim_time_s": 2.1,
+   "clip_capacity": 4,
+   "drum": true,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It41_Cerbero": {
+   "aim_time_s": 2.6,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 6.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "italy:It43_CAV_mod_71": {
+   "aim_time_s": 2.1,
+   "clip_capacity": 4,
+   "drum": true,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "japan:J11_Chi_Ri": {
+   "aim_time_s": 1.7,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "japan:J11_Chi_Ri_IGR": {
+   "aim_time_s": 1.7,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "japan:J15_Chi_Ni": {
+   "aim_time_s": 1.5,
+   "clip_capacity": 30,
+   "drum": false,
+   "short_reload_s": 0.133,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "japan:J49_Kame": {
+   "aim_time_s": 1.9,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 1.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "japan:J52_STK_2": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "japan:J52_STK_2_siege_mode": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "japan:J53_Ho_Ri_Shugo": {
+   "aim_time_s": 2.4,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "poland:Pl01_TKS_20mm": {
+   "aim_time_s": 1.8,
+   "burst_count": 2,
+   "burst_interval_s": 0.188,
+   "clip_capacity": 10,
+   "drum": false,
+   "short_reload_s": 0.188,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "poland:Pl07_14TP": {
+   "aim_time_s": 2.4,
+   "burst_count": 2,
+   "burst_interval_s": 0.4,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 0.4,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "poland:Pl12_25TP_KSUST_II": {
+   "aim_time_s": 2.0,
+   "burst_count": 2,
+   "burst_interval_s": 0.4,
+   "clip_capacity": 6,
+   "drum": false,
+   "short_reload_s": 0.4,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "poland:Pl14_4TP": {
+   "aim_time_s": 2.0,
+   "burst_count": 3,
+   "burst_interval_s": 0.25,
+   "clip_capacity": 12,
+   "drum": false,
+   "short_reload_s": 0.25,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "poland:Pl17_DS_PZlnz_SH": {
+   "aim_time_s": 1.5,
+   "clip_capacity": 2,
+   "drum": false,
+   "short_reload_s": 1.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "poland:Pl37_CS_67_Szakal": {
+   "aim_time_s": 2.1,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "sweden:S01_Strv_74_A2": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "sweden:S03_Strv_M38": {
+   "aim_time_s": 1.6,
+   "burst_count": 2,
+   "burst_interval_s": 0.171,
+   "clip_capacity": 10,
+   "drum": false,
+   "short_reload_s": 0.3,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "sweden:S05_Strv_M21_29": {
+   "aim_time_s": 2.1,
+   "burst_count": 2,
+   "burst_interval_s": 0.171,
+   "clip_capacity": 10,
+   "drum": false,
+   "short_reload_s": 0.3,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "sweden:S09_L_120_TD": {
+   "aim_time_s": 1.9,
+   "burst_count": 2,
+   "burst_interval_s": 0.2,
+   "clip_capacity": 20,
+   "drum": false,
+   "short_reload_s": 0.25,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "sweden:S14_Ikv_103_SH": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "sweden:S14_Ikv_103_SH_siege_mode": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "sweden:S15_L_60": {
+   "aim_time_s": 2.0,
+   "burst_count": 2,
+   "burst_interval_s": 0.171,
+   "clip_capacity": 10,
+   "drum": false,
+   "short_reload_s": 0.3,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "sweden:S16_Kranvagn": {
+   "aim_time_s": 2.5,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 2.75,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "sweden:S16_Kranvagn_bob": {
+   "aim_time_s": 2.5,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 2.75,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "sweden:S17_EMIL_1952_E2": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "sweden:S18_EMIL_1951_E1": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "sweden:S25_EMIL_51": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 2.75,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "sweden:S30_UDES_03_Alt_3": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "sweden:S30_UDES_03_Alt_3_siege_mode": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "sweden:S36_Strv_107_12": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "sweden:S36_Strv_107_12_siege_mode": {
+   "aim_time_s": 1.0,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "sweden:S37_Ambassador": {
+   "aim_time_s": 2.8,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "sweden:S41_BV_111": {
+   "aim_time_s": 2.1,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "sweden:S41_BV_111_siege_mode": {
+   "aim_time_s": 2.1,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "sweden:S42_Strv_T_fm_53": {
+   "aim_time_s": 2.8,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 2.75,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "uk:GB03_Cruiser_Mk_I": {
+   "aim_time_s": 2.5,
+   "burst_count": 2,
+   "burst_interval_s": 0.625,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 0.625,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "uk:GB106_Cobra": {
+   "aim_time_s": 3.8,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 1.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "uk:GB107_Cavalier_SH": {
+   "aim_time_s": 1.8,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "uk:GB109_GSOR_1008": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "uk:GB109_GSOR_1008_CFE_J": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "uk:GB112_Caliban": {
+   "aim_time_s": 4.1,
+   "clip_capacity": 2,
+   "drum": true,
+   "short_reload_s": 3.75,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "uk:GB132_Taurus_CAT": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 1.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "uk:GB132_Taurus_CAT_siege_mode": {
+   "aim_time_s": 1.5,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 1.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "uk:GB134_Gryphon": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 2,
+   "drum": true,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "uk:GB146_Gabler_s_Destroyer": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "uk:GB147_FV4025_Contriver": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "uk:GB147_FV4025_Contriver_7x7": {
+   "aim_time_s": 1.9,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "uk:GB147_FV4025_Contriver_7x7_siege_mode": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "uk:GB147_FV4025_Contriver_siege_mode": {
+   "aim_time_s": 3.2,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "uk:GB152_AT_FV230_Breaker": {
+   "aim_time_s": 1.7,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "uk:GB155_Pike": {
+   "aim_time_s": 3.2,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 5.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "uk:GB158_Executor": {
+   "aim_time_s": 1.8,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "uk:GB58_Cruiser_Mk_III": {
+   "aim_time_s": 2.2,
+   "burst_count": 2,
+   "burst_interval_s": 0.5,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 0.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "uk:GB59_Cruiser_Mk_IV": {
+   "aim_time_s": 1.9,
+   "burst_count": 2,
+   "burst_interval_s": 0.5,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 0.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "uk:GB60_Covenanter": {
+   "aim_time_s": 1.9,
+   "burst_count": 2,
+   "burst_interval_s": 0.4,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 0.4,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "uk:GB69_Cruiser_Mk_II": {
+   "aim_time_s": 2.5,
+   "burst_count": 2,
+   "burst_interval_s": 0.625,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 0.625,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A02_M2_lt": {
+   "aim_time_s": 1.9,
+   "burst_count": 3,
+   "burst_interval_s": 0.1,
+   "clip_capacity": 15,
+   "drum": false,
+   "short_reload_s": 0.1,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A103_T71E1": {
+   "aim_time_s": 2.1,
+   "clip_capacity": 6,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A103_T71E1_IGR": {
+   "aim_time_s": 2.1,
+   "clip_capacity": 6,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A132_T77": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A140_ASTRON_REX_105mm": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 4.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A140_ASTRON_REX_105mm_SPD": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 4.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A146_TL_7_120": {
+   "aim_time_s": 2.6,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.3,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A148_Convertible_Medium_Tank_T3": {
+   "aim_time_s": 2.5,
+   "burst_count": 4,
+   "burst_interval_s": 0.5,
+   "clip_capacity": 8,
+   "drum": false,
+   "short_reload_s": 0.8,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A149_AMBT": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A150_MBT_B": {
+   "aim_time_s": 2.7,
+   "burst_count": 2,
+   "burst_interval_s": 0.5,
+   "clip_capacity": 6,
+   "drum": false,
+   "short_reload_s": 3.501,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A161_ARMT": {
+   "aim_time_s": 2.1,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 2.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A166_H_3": {
+   "aim_time_s": 2.2,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 5.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A174_T57_58_Rush_Ep1": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A175_LTC_II": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 10,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A179_Black_Rock": {
+   "aim_time_s": 2.1,
+   "burst_count": 2,
+   "burst_interval_s": 1.5,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "usa:A182_T803": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "usa:A183_XM69_Hacker": {
+   "aim_time_s": 1.8,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "usa:A183_XM69_Hacker_7x7": {
+   "aim_time_s": 1.7,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "usa:A187_Ares_75": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 350,
+   "drum": false,
+   "short_reload_s": 0.3,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A188_Ares_MTB": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 300,
+   "drum": false,
+   "short_reload_s": 0.3,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A189_Ares_90": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 250,
+   "drum": false,
+   "short_reload_s": 0.3,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A190_Ares_85": {
+   "aim_time_s": 2.2,
+   "clip_capacity": 400,
+   "drum": false,
+   "short_reload_s": 0.3,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A191_Ares_90_C": {
+   "aim_time_s": 1.9,
+   "clip_capacity": 250,
+   "drum": false,
+   "short_reload_s": 0.3,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A195_Gorilla": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "usa:A195_Gorilla_7x7": {
+   "aim_time_s": 2.6,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "usa:A195_Gorilla_7x7_siege_mode": {
+   "aim_time_s": 2.6,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "usa:A195_Gorilla_siege_mode": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "usa:A197_Jezevec": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 5,
+   "drum": true,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A22_M5_Stuart": {
+   "aim_time_s": 1.7,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 0.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A33_MTLS-1G14": {
+   "aim_time_s": 1.5,
+   "burst_count": 2,
+   "burst_interval_s": 0.5,
+   "clip_capacity": 2,
+   "drum": false,
+   "short_reload_s": 0.5,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A67_T57_58": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A67_T57_58_7x7": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A72_T25_2_SH": {
+   "aim_time_s": 1.8,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A89_T54E1": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A90_T69": {
+   "aim_time_s": 2.0,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A90_T69_IGR": {
+   "aim_time_s": 2.9,
+   "clip_capacity": 4,
+   "drum": false,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "usa:A93_T7_Combat_Car": {
+   "aim_time_s": 1.7,
+   "clip_capacity": 50,
+   "drum": false,
+   "short_reload_s": 0.109,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "ussr:R115_IS-3_auto": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "ussr:R115_IS-3_auto_S": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "ussr:R115_IS-3_auto_test": {
+   "aim_time_s": 3.0,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "ussr:R172_Object_752": {
+   "aim_time_s": 3.4,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 3.2,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "ussr:R172_Object_752_CFE_T": {
+   "aim_time_s": 3.4,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 3.2,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "ussr:R174_BT-5": {
+   "aim_time_s": 1.9,
+   "burst_count": 3,
+   "burst_interval_s": 0.333,
+   "clip_capacity": 6,
+   "drum": false,
+   "short_reload_s": 0.333,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "ussr:R187_Object_590": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "ussr:R194_ST_62_var_2": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 2.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "ussr:R197_KV_1S_MZ": {
+   "aim_time_s": 2.5,
+   "clip_capacity": 5,
+   "drum": true,
+   "short_reload_s": 2.3,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "ussr:R219_Object_265T": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 3,
+   "drum": true,
+   "short_reload_s": 3.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "ussr:R228_KR_1": {
+   "aim_time_s": 2.8,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "ussr:R228_KR_1_7x7": {
+   "aim_time_s": 2.7,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "ussr:R22_T-46": {
+   "aim_time_s": 2.3,
+   "burst_count": 3,
+   "burst_interval_s": 0.353,
+   "clip_capacity": 5,
+   "drum": false,
+   "short_reload_s": 0.353,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  },
+  "ussr:R230_Object_432U": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "ussr:R230_Object_432U_7x7": {
+   "aim_time_s": 2.3,
+   "clip_capacity": 1,
+   "drum": false,
+   "short_reload_s": 1.0,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.aimingTime"
+  },
+  "ussr:R235_KB_52": {
+   "aim_time_s": 2.5,
+   "clip_capacity": 3,
+   "drum": false,
+   "short_reload_s": 3.2,
+   "source": "scripts/item_defs/vehicles/*.xml:gun.clip.count/rate"
+  }
+ }
+}

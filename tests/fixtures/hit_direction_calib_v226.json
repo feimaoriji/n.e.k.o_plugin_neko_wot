@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "source": {
+    "log": "%LOCALAPPDATA%\\WoT_Copilot\\mod.log",
+    "sessions": [
+      "Ares 视角 02:44:30-02:46:18",
+      "VCS 6x6 视角 02:47:16-02:52:16",
+      "Vz.71 视角 02:53:29-02:58:25"
+    ],
+    "selection": "33 条去重受击样本里挑出 19 条覆盖 7 个档位；yaw/hull_yaw 是 mod.log 『hit calib:』原文，rel_deg 由 wrap_pi(yaw+pi-hull) 复算",
+    "missing_bands": [
+      "right_front"
+    ],
+    "missing_reason": "整份 mod.log（169 条 hit calib）里没有一条落在 (22.5,67.5) 的正角样本；right_front（右前）档由合成边界用例覆盖，不伪造真实样本",
+    "calibration": "2026-11-08：客户端 cameras.py:535-542 forward(yaw)=(sin,cos) + ArcadeCamera.py:1336-1341 A/D/W/S=(-1,0,0)/(1,0,0)/(0,0,1)/(0,0,-1) => rel>0=右"
+  },
+  "samples": [
+    {
+      "session": "Ares",
+      "time": "02:44:30",
+      "log_line": 6,
+      "yaw": 2.1260,
+      "hull_yaw": 1.6812,
+      "rel_deg": -154.5,
+      "band": "left_rear"
+    },
+    {
+      "session": "Ares",
+      "time": "02:44:32",
+      "log_line": 23,
+      "yaw": -2.2745,
+      "hull_yaw": 1.6812,
+      "rel_deg": -46.6,
+      "band": "left_front"
+    },
+    {
+      "session": "VCS",
+      "time": "02:48:36",
+      "log_line": 2019,
+      "yaw": -0.6054,
+      "hull_yaw": -2.5677,
+      "rel_deg": -67.6,
+      "band": "left"
+    },
+    {
+      "session": "VCS",
+      "time": "02:48:59",
+      "log_line": 2142,
+      "yaw": -0.8688,
+      "hull_yaw": 2.0308,
+      "rel_deg": 13.9,
+      "band": "front"
+    },
+    {
+      "session": "VCS",
+      "time": "02:49:09",
+      "log_line": 2276,
+      "yaw": 0.8838,
+      "hull_yaw": 2.0354,
+      "rel_deg": 114.0,
+      "band": "right_rear",
+      "human_label": "right",
+      "label_source": "user-confirmed 2026-11-08 02:49:09"
+    },
+    {
+      "session": "VCS",
+      "time": "02:49:09",
+      "log_line": 2281,
+      "yaw": 0.8551,
+      "hull_yaw": 2.0448,
+      "rel_deg": 111.8,
+      "band": "right",
+      "human_label": "right",
+      "label_source": "user-confirmed 2026-11-08 02:49:09"
+    },
+    {
+      "session": "VCS",
+      "time": "02:49:09",
+      "log_line": 2286,
+      "yaw": 0.7625,
+      "hull_yaw": 2.0512,
+      "rel_deg": 106.2,
+      "band": "right",
+      "human_label": "right",
+      "label_source": "user-confirmed 2026-11-08 02:49:09"
+    },
+    {
+      "session": "VCS",
+      "time": "02:49:09",
+      "log_line": 2291,
+      "yaw": 0.7113,
+      "hull_yaw": 2.0690,
+      "rel_deg": 102.2,
+      "band": "right",
+      "human_label": "right",
+      "label_source": "user-confirmed 2026-11-08 02:49:09"
+    },
+    {
+      "session": "VCS",
+      "time": "02:49:46",
+      "log_line": 2324,
+      "yaw": -1.0316,
+      "hull_yaw": 3.0845,
+      "rel_deg": -55.8,
+      "band": "left_front"
+    },
+    {
+      "session": "VCS",
+      "time": "02:51:30",
+      "log_line": 2376,
+      "yaw": 0.7145,
+      "hull_yaw": -2.5821,
+      "rel_deg": 8.9,
+      "band": "front"
+    },
+    {
+      "session": "Vz.71",
+      "time": "02:55:56",
+      "log_line": 4120,
+      "yaw": -1.4445,
+      "hull_yaw": 1.3285,
+      "rel_deg": 21.1,
+      "band": "front"
+    },
+    {
+      "session": "Vz.71",
+      "time": "02:56:08",
+      "log_line": 4136,
+      "yaw": -1.1733,
+      "hull_yaw": 0.6797,
+      "rel_deg": 73.8,
+      "band": "right"
+    },
+    {
+      "session": "Vz.71",
+      "time": "02:57:08",
+      "log_line": 4164,
+      "yaw": -0.3568,
+      "hull_yaw": 1.0627,
+      "rel_deg": 98.7,
+      "band": "right"
+    },
+    {
+      "session": "Vz.71",
+      "time": "02:57:16",
+      "log_line": 4176,
+      "yaw": -0.2586,
+      "hull_yaw": 2.9446,
+      "rel_deg": -3.5,
+      "band": "front"
+    },
+    {
+      "session": "Vz.71",
+      "time": "02:58:06",
+      "log_line": 4244,
+      "yaw": 0.3174,
+      "hull_yaw": -0.3690,
+      "rel_deg": -140.7,
+      "band": "left_rear"
+    },
+    {
+      "session": "Vz.71",
+      "time": "02:58:08",
+      "log_line": 4251,
+      "yaw": -0.3833,
+      "hull_yaw": -0.3815,
+      "rel_deg": 179.9,
+      "band": "rear"
+    },
+    {
+      "session": "Vz.71",
+      "time": "02:58:08",
+      "log_line": 4262,
+      "yaw": -0.3726,
+      "hull_yaw": -0.3815,
+      "rel_deg": -179.5,
+      "band": "rear"
+    },
+    {
+      "session": "Vz.71",
+      "time": "02:57:20",
+      "log_line": 4218,
+      "yaw": -0.2530,
+      "hull_yaw": 2.9444,
+      "rel_deg": -3.2,
+      "band": "front"
+    },
+    {
+      "session": "VCS",
+      "time": "02:51:40",
+      "log_line": 2423,
+      "yaw": 0.0928,
+      "hull_yaw": -2.5821,
+      "rel_deg": -26.7,
+      "band": "left_front"
+    }
+  ]
+}

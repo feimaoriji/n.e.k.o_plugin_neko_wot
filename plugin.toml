@@ -1,0 +1,42 @@
+[plugin]
+id = "neko_wot"
+name = "坦克世界副驾驶"
+description = "把《坦克世界》里你自己屏幕上本来就看得见的事实，说成一句中文陪伴话术：这一发穿没穿、整梭打了几中几穿、还剩几发、装填还有多久、队友少没少、这局结算赚没赚。只读本机一个遥测 JSON 文件，不读写游戏进程内存、不注入、不做画面叠加，也不提供任何敌方位置、距离、装填或“该打谁”的战术信息。"
+short_description = "坦克世界中文陪伴副驾驶：只读本机遥测，实时播报击穿/伤害/协助/阻挡/眩晕与机制状态，战后报结算。"
+keywords = ["world of tanks", "坦克世界", "坦克", "wot", "copilot", "副驾驶", "陪伴", "播报", "遥测", "assist", "fuze", "ir search", "replay"]
+version = "0.1.0"
+type = "plugin"
+entry = "plugin.plugins.neko_wot:NekoWotPlugin"
+
+[plugin.author]
+name = "neko-wot"
+
+[plugin.sdk]
+recommended = ">=0.1.0,<0.2.0"
+supported = ">=0.1.0,<0.3.0"
+
+# v2.58：N.E.K.O 面板（Hosted UI）。面板只按 Python 给的 schema 渲染，
+# 可写键白名单在 panel.py；`config:write` 是 `update_config` 动作要用的。
+[plugin.ui]
+enabled = true
+
+[[plugin.ui.panel]]
+id = "main"
+title = "World of Tanks Copilot"
+entry = "ui/panel.tsx"
+context = "dashboard"
+permissions = ["state:read", "config:read", "config:write", "action:call"]
+
+# Permissions this plugin needs from the user (see docs/plugins/plugin-toml.md).
+# 2026-12-06：N.E.K.O 新版 check 要求显式声明；四条都是插件工作的必需项。
+[permissions.require."plugin_sdk.main_agent.messages:push"]
+reason = { zh-CN = "把战斗中的播报和战后小结说给你听。", zh-TW = "把戰鬥中的播報和戰後小結說給你聽。", en = "Speak in-battle announcements and the post-battle summary into the chat.", ja = "戦闘中の実況と戦後のまとめを会話で読み上げます。", ko = "전투 중 안내와 전투 후 요약을 대화로 읽어 줍니다.", ru = "Произносить в чате оповещения боя и итог после боя.", es = "Decir en el chat los avisos de combate y el resumen posterior.", pt = "Falar no chat os avisos de combate e o resumo pós-batalha." }
+
+[permissions.require."system.env:read"]
+reason = { zh-CN = "读取系统环境变量，定位游戏目录和本机数据目录。", zh-TW = "讀取系統環境變數，定位遊戲目錄和本機資料目錄。", en = "Read system environment variables to locate the game folder and this computer's data folder.", ja = "システム環境変数を読み取り、ゲームと本機データのフォルダーを特定します。", ko = "시스템 환경 변수를 읽어 게임 폴더와 이 컴퓨터의 데이터 폴더를 찾습니다.", ru = "Читать системные переменные окружения, чтобы найти папку игры и папку данных на этом компьютере.", es = "Leer variables de entorno del sistema para localizar la carpeta del juego y la de datos de este equipo.", pt = "Ler variáveis de ambiente do sistema para localizar a pasta do jogo e a pasta de dados deste computador." }
+
+[permissions.require."system.fs:read"]
+reason = { zh-CN = "读取游戏写出的遥测文件 state.json 和车辆参数表。", zh-TW = "讀取遊戲寫出的遙測檔 state.json 和車輛參數表。", en = "Read the telemetry file state.json written by the game and the vehicle data tables.", ja = "ゲームが書き出すテレメトリーファイル state.json と車両パラメーター表を読み取ります。", ko = "게임이 기록하는 원격 측정 파일 state.json 과 차량 매개변수 표를 읽습니다.", ru = "Читать файл телеметрии state.json, который пишет игра, и таблицы параметров техники.", es = "Leer el archivo de telemetría state.json que escribe el juego y las tablas de parámetros de vehículos.", pt = "Ler o arquivo de telemetria state.json gravado pelo jogo e as tabelas de parâmetros dos veículos." }
+
+[permissions.require."system.fs:write"]
+reason = { zh-CN = "在本机写战绩账本 battles.jsonl，用于跨局复盘。", zh-TW = "在本機寫戰績帳本 battles.jsonl，用於跨局複盤。", en = "Write a local battle log (battles.jsonl) for cross-battle recaps.", ja = "本機に戦績ログ battles.jsonl を書き、複数試合の振り返りに使います。", ko = "이 컴퓨터에 전적 기록 battles.jsonl 을 써서 여러 판을 되돌아봅니다.", ru = "Записывать локальный журнал боёв battles.jsonl для разбора нескольких боёв.", es = "Escribir un registro local de batallas (battles.jsonl) para repasar varias partidas.", pt = "Gravar um registro local de batalhas (battles.jsonl) para revisar várias partidas." }

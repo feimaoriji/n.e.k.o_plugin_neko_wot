@@ -1,0 +1,302 @@
+[plugin_runtime]
+enabled = true
+auto_start = false
+
+# World of Tanks 陪伴插件业务配置。
+# dry_run 默认 true：只打日志、不往对话通道说话。确认行为正常后再关。
+[neko_wot]
+dry_run = true
+# 留空 = %LOCALAPPDATA%\WoT_Copilot\state.json
+state_path = ""
+# tick（1s）内的采样间隔。mod 是 4Hz 写、写完即清事件，采得太慢会丢击杀。
+poll_interval_s = 0.25
+# ts 超过这个秒数没更新，就当"游戏没在跑"。
+stale_seconds = 5.0
+# 两句播报之间的全局最小间隔（秒），防止连珠炮。默认 2 秒。
+# 被间隔拦下的句子不丢：进排队（最多 3 条、时效 4 秒），间隔一过按优先级补说。
+min_gap_s = 2.0
+# 输出模式（v2.9 起；v2.12 起三模式）—— 只决定"一句已审过的台词怎么送出去"，不影响说什么：
+#   "verbatim" = **会出声**（默认）：走宿主 respond 通道（ai_behavior="respond" + visibility=[]），
+#                再由 metadata 里的推荐句 + 24 字上限 + 复述契约让 LLM **只复述**审过的原文；
+#                1 次生成，输出进 TTS。插件发送路径另有 enforce_verbatim 收口，只播审过的那句。
+#   "bubble"   = **不出声**：走 blind 通道（ai_behavior="blind" + visibility=["chat"]），
+#                原文变成一条 system 气泡；0 token、不进模型上下文、不建 callback / 不起 turn / 不碰 TTS。
+#   "llm"      = **会出声**：同 respond 通道，但不带复述契约，台词交给宿主 LLM 自由发挥（v2.8 及以前的行为）。
+#
+# 测试期默认 verbatim 的理由：现在要验的是"台词表本身好不好"，走 LLM 会把固定台词
+# 改写成别的说法，措辞/长度/禁用词的问题就全被润色盖住了，测不出结论。
+# 等实机确认（见 docs/OUTPUT_CHANNEL.md「待实机验证清单」）之后再决定线上默认值。
+# 写错/留空/不是字符串 → 一律回落到 verbatim，且不会让插件起不来。
+output_mode = "verbatim"
+# 打断策略三档（v2.58；面板「插话与急停」用的就是它）：
+#   "off"      = 谁都不打断：连 critical 也排队（等于 v2.12 的 interrupt_enabled = false）；
+#   "critical" = 仅危急可打断（默认）：critical 无视 min_gap_s 当场说（= interrupt_enabled = true）；
+#   "all"      = 允许打断（不推荐）：critical 同上，**且 warning 档也能无视 min_gap_s 直接插话**
+#                （队列非空时仍排队，同类冷却不解除）。
+# 兼容：老键 interrupt_enabled 仍可读——**interrupt_mode 显式写对了就它优先**，
+# 否则 true→critical、false→off，都没有才用默认 critical。
+# 写错 → 按下一级兜底，不会让插件起不来。
+interrupt_mode = "critical"
+# 老键（v2.12，保留兼容；v2.58 起被 interrupt_mode 取代，面板不再暴露它）：
+# true = 高优先级事件（击杀/阵亡/残血…）可以顶掉还在排队的低优先级句子；
+# false = 只按先来后到，排队满了就丢最旧的一条。
+# 写错 → 回落到 true（保持 v2.11 及以前的观感）。
+interrupt_enabled = true
+# 空闲填空（v2.12）：距上次说话多少秒之后，才允许 info 档（状态/提示类）补一句，免得太安静。
+# 0 = 不做这道闸（info 档随时可以填空，只受 min_gap_s 与队列非空拦着）——注意这是"更爱说话"，不是"关掉"。
+# 上限 300（5 分钟）——再长就不算"填空"了。
+# 越界按边界算；写错/非数字/NaN → 回落到 10 秒。
+idle_fill_s = 10.0
+# 信息类播报（状态/提示，不是战斗事件）走哪条通道（v2.12）：
+#   "voice"  = 出声（走 TTS，v2.11 及以前唯一的路，默认）；
+#   "bubble" = 只在对话里弹一条气泡，0 token、不发声。
+# 写错/留空/不是字符串 → 一律回落到 voice，不会让插件起不来。
+info_channel = "voice"
+# 队伍事件（v1.30）：队友击杀 / 队友阵亡要不要出声。
+#   false（默认）= 一句都不说：击杀播报只聚焦**你自己**的战果（用户 2026-11-01 点名，
+#                  那一局 15 次队友击杀全播了，太吵）。
+#   true          = 只按 info 档（最低档）报一句，不抢阵亡/结算/残血那些话的位置。
+# 判据不变（还是看 team 里的存活计数变化），变的只是"说不说 + 哪一档"。
+# 写错/留空 → 回落到 false（说不清就安静，这条开关的本意就是少说话）。
+team_events_enabled = false
+# 决策日志（v2.15，默认 true）：把仲裁器每帧的判断写进插件日志
+# （N.E.K.O_Plugin_neko_wot_<日期>.log），一行一个决策点：
+#   arbiter: fresh=[you_hit,you_damaged] derived=[team_numbers]   ← 这一帧到了什么
+#   arbiter: pick critical=None warning=you_hit info=None          ← 每档选中谁
+#   drop you_died reason=type_cooldown(剩3.2s)                     ← 每个被丢的候选 + 真闸门名
+#   speak you_died level=critical text="我被击毁了…"                ← 真说出口的那句
+#   enqueue you_hit ttl=4.0 len=2 / expire … / discard …           ← 队列动作
+# 安静帧（没有新候选、队列也空）一行都不打，正常一局几十到一两百行。
+#   true  = 打（出问题时才有得复盘；今天就是靠耳朵排查的，别再这样）
+#   false = 一行都不打（只影响这些 INFO 行，不影响播报）
+# 写错/留空 → 回落到 true（排障优先）。
+debug_log = true
+
+# ── v2.18 / P1：陪伴四件套（复盘分档 / 战绩账本 / 连败关怀 / 二阶静默 / 话术预算）──
+# 这五条只改"说得多像人"，不新增任何关于敌方的播报；默认值一律取更安静的那一档。
+
+# ① 本地战绩账本（C2）：每局一行写到
+#    %LOCALAPPDATA%\WoT_Copilot\neko_battles.jsonl（只在本机、绝不上传；保留最近 500 局）。
+#    false = **不写不读**（一个字节都不落盘）；关掉后②的"历史均伤"档和③的连败关怀一并失效。
+history_enabled = true
+
+# ② 复盘分档（C1）：结算那一句按"这局发生了什么"换一种说法
+#    （赢得很猛 / 赢了但搭进去一条命 / 输得可惜 / 输得太快 / 结果没看清只报事实）。
+#    false = 回到 v2.17 那句默认结算文案。
+recap_enabled = true
+
+# ③ 静默二阶（C4）：战斗里距上次说话超过这么多秒、且这一局还没用过 → 说一句
+#    "我在呢"这类**不依赖任何战况**的陪伴，一局最多一次。0 = 关；上限 300。
+idle_deep_s = 60.0
+
+# ③-b 开局冷静期（v2.50）：本局开始后这么多秒内**禁止**说「我在呢」这类二阶静默
+#     陪伴（``idle_company``）—— 开局赶路时别把蹲坑时该用的那句花掉。**只影响这一句**，
+#     别的 info 档播报（补位、人数等）不受影响。0 = 关；上限 600。
+idle_deep_hold_s = 180.0
+
+# ④ 单局话术总量（C8）：一局最多说多少句，超了直接丢弃（不排队）。0 = 不限。
+speech_budget_per_battle = 40
+
+# ⑤ 滑动窗上限（C8）：任意 30 秒内最多几句。critical（阵亡/结算/着火/残血）不受这条限制，
+#    但计入④的总量。1~20（要"完全放开"请把④设 0，而不是把这里改成 0）。
+speech_burst_max = 3
+
+# ── v2.19 / P2：C5 受击反应分档 / C6 劣势细分 / C7 开场人格化 ──
+# 三条都默认开；关掉任何一条都**完全回到 v2.18** 的观感。
+
+# ① 受击反应分档（C5）：按 you_damaged.delta / me.max_health 分档
+#    （<25% 保持现有血量句 / ≥25% 重话术 / ≥50% critical 档）。
+#    false = 不做任何升级（仍说 v2.18 的血量句）。
+hit_reaction_enabled = true
+
+# ② 受击档位（C5）：quiet（默认，按路线图口径）= ≥25% 重档 / ≥50% critical；
+#    full = 阈值下移到 15% / 35%（更敏感）。两档密度上限相同（15 秒同类冷却 / 单局 8 句）。
+#    写错/留空 → 回落 quiet（读不懂时不该反而喊得更响）。
+hit_reaction_level = "quiet"
+
+# ③ 劣势/残局细分（C6）：team_behind 按差值分 mild（1~2）/ big（≥3）/ endgame
+#    （我方 ≤2 且对方多 ≥3），每档一局最多一次、只在档位继续变差时开口（最多 3 句）。
+#    false = 回到 v2.18 那句"我们这边落后了，稳住。"（最多 2 句）。
+team_behind_tiers_enabled = true
+
+# ④ 开场人格化（C7）：用本机账本说"今天第 N 局 / 这台车均伤 / 这台车打过几局"，
+#    一局仍然只有一句。账本缺失/损坏/为空 → 自动退回通用开场句（绝不猜数字）。
+#    false = 永远用通用开场句。
+battle_start_persona_enabled = true
+
+# ⑤ 开场「均伤 / 本车局数」两档（v2.75，默认**关**）：开场句里的"这台车均伤 N /
+#    这台车打过 N 局"要不要念。false = 跳过这两档，直接说"今天第 N 局"那条线
+#    （day_vehicle_first / day_vehicle / day）、机制自述、通用开场句 —— 其它档一个字不动。
+#    为什么默认关（2026-11-29 真机账本 156 局实测）：dmg 长期是 null（11-22 之前 0/N，
+#    11-28 才 12/47），样本极少，而且口径与营地不同（我们只算伤害，营地是标伤）——
+#    念出来是误导。数据回稳后改 true 即可恢复。
+battle_start_average_enabled = false
+
+# ── v2.20 / P3：断带双层播报 + 机制话术分档 ──
+# 只消费协议已有字段（you_hit.crits_devices / crits_count / crits、me.mech、
+# mode_switched.mech）；三条都默认开，关掉即回到 v2.19 的观感。
+
+# ① 断带 / 断轮双层（C5 之外的独立事件链）：只在 crits_count == 1（新 burst /
+#    设备集合变化）时说；critical（受损）→“履带伤了/轮子伤了”，
+#    destroyed（打断）→“履带断了/轮子断了”；blocked=true、crits_devices=[]、
+#    gun/turret 这类非行走机构一律不说；15 秒内最多 2 句。
+track_break_enabled = true
+
+# ② 机制开场自述：me.mech 非空且命中 9 类固定 key 时，把开场句换成机制自述
+#    （C7 人格化开场优先于它，两者都可用时只出 C7）。[]/认不出 → 通用开场句。
+mech_opening_enabled = true
+
+# ③ 机制切换分档：mode_switched.mech 的 twinGun/dualGun/siege/autocannon/rocket
+#    各有一对切入/切回话术；unknown/缺键 → 回到“战斗模式开了/切回普通了”。
+#    ⛔ 双管切换只说“模式切过来了”，不说“齐射”（协议没有 canMakeDualShot）。
+mech_switch_enabled = true
+
+# ── v2.22 / M1：受击方位（相对车体；默认只说前/侧/后）──
+# 方位算法照 mod 仓 docs/HIT_DIRECTION.md 见设计文档 的官方公式（v2.22 修掉旧版的参考系错误）：
+#   rel_deg = degrees(wrap_pi(yaw + pi - hull_yaw))     # 0=正前, +90=右, ±180=后
+# ⛔ you_hit.hull_yaw 或 you_hit.yaw（含 yaw_deg 兜底）缺一个 → 只说“挨了一下”，
+#    一个方位词都不说（不拿 0 顶替、不拿上一帧顶替、不猜）。
+
+# ① 方位话术：true = 挨打时说一句前/侧/后；false = 永远只说“挨了一下”。
+hit_direction_enabled = true
+
+# ② 左右八格：true = 右前/右边/右后/左前/左边/左后；false = 只分前/侧/后。
+#    2026-11-08 已标定（正 rel = 右）：客户端 cameras.py:535-542 的 _vec3fFromYawPitch
+#    给出 forward(yaw)=(sin,cos)，ArcadeCamera.py:1336-1341 把 KEY_A/D 映射成
+#    局部 (-1,0,0)/(1,0,0) ⇒ 左=-X、右=+X ⇒ rel_deg > 0 = 右。**默认开**；
+#    要静音就显式设 false（回到三档，一个左右词都不说）。
+hit_direction_lr_enabled = true
+
+# ── v2.23 / M3：前线 / 整局倒计时 ──
+# 时间源是**三级、取到就停**（协议 见设计文档）：
+#   ① arena.time_left   显式剩余秒（mod v1.27；常规 15 分钟局）→ 行为与 v2.22 一字不差：
+#                        只在 ≤60 秒说一次“时间不多了。”（不新增 120/30 档）。
+#   ② arena.t_left      mod v1.40 的**推导值**（前线局：那个键根本没有 time_left）。
+#                        前置三条全满足才用：t_src == "server_clock"、t_left 是非 bool
+#                        数字、t_period == 本帧 arena.period（不等 = 上一个阶段的值，作废）。
+#                        120 / 60 / 30 三个下降沿各说一次，一局最多 3 句；t_left == 0 时
+#                        **一个字都不说**（⛔ 推导值不许判结束，结束只认 battle_end）。
+#                        本局出现过 overtime=true 之后，这条链整局静音（加时没有确定终点）。
+#   ③ 两个源都缺 → 闭嘴。⛔ 绝不按 period / periodLength / phase 反推剩余秒。
+countdown_enabled = true
+
+# ── v2.25 / M4：装填细分（自动装填机 / 弹鼓）──
+# 数据源是 state.me.gun（只读字段，**自己车**的炮/弹鼓状态；v1.48 定稿）：
+#   shell_type / clip_now / clip_size / autoreloader / reloading
+#   next_eta / next_total        ← ★ 枪机/循环装填（getGunReloadingState）
+#   clip_eta / clip_total        ← ★ 下一发补进弹夹（getPartiallyReloadingClipState）
+#   etas                         ← ⛔ 已废弃（v1.48 恒 null），读端一个字节都不读
+# 口径（v2.27，2026-11-08 回放 Rhino 实测）：clip_now 就是"已装发数"（在 clip_eta
+# 归零那一刻 +1）；next_eta 只是枪机循环（Rhino 恒 ~4s），**不是**补弹时间；
+# clip_eta 才是"下一发补进弹夹还要多久"。⇒ 弹夹车（autoreloader 或 clip_size >= 2）
+# 的"下一发"只读 clip_eta，读不到就不报时间（⛔ 绝不拿 next_eta 顶替）；
+# 普通单发车（clip_size 为 1/null）照旧用 next_eta。next_eta 不进任何播报文本。
+# 只有 me.gun 存在、且（autoreloader 为 true 或 clip_size >= 2）才可能出声：
+#   最后一发（鼓内只剩 1 发）→ “最后一发。”
+#   弹鼓打空（autoreloader，clip_now 0 且 reloading）→ “弹鼓空了。”
+#   鼓补满（计数到满 + clip_eta 已收干净：null 或 <= 0.5）→ “装满了。”
+#   换弹种（shell_type 变化且 reloading）→ “换弹种，重新装。”
+#   补弹中又开炮（上一帧 reloading + 鼓没满 + 这一帧少一发；v2.28 读 mod v1.49 的
+#   drum / boost_ready 分型）→ “装填中断，有补偿。” / “装填中断，这发白装，少一发。”
+#   / “装填中断了。”
+# 口径：**只说事实**、不报剩余秒数、不带数字、不劝不安慰（LLM/TTS 有 7~10 秒延迟）。
+# 「装填」在这里是允许的：v2.28 起它属 JARGON（机械黑话）组，不判红、运行时零拦截；
+# 只有人格化话术（机制开场 25 类）不许用术语。
+# 限流：单局最多 6 句、同一档位 10 秒内不重复（七档共用一张额度表）；
+# 死亡/观战期整块静默（复用死后闸门）。
+# 老版本 mod 没有 me.gun → 整块静默，只首次打一行 INFO（不刷 warning）。
+#   true（默认）= 按上面四档说；false = 整块不报（一个候选都不生成）。
+# ⛔「开火打断补弹」：v2.28 起**已接上**（mod v1.49 的 drum / boost_ready），
+#    没有独立配置键 —— 三个 interrupt_* 档位与上面四档共用同一张额度表
+#    （单局 6 句 / 同档 10 秒）。
+# 写错/留空 → 回落到 true（不想听就显式关掉，别指望一个坏值替你做决定）。
+m4_reload_detail = true
+
+# ── v2.28：播报时效（expires_in_s）+ 死后静默窗 ──
+# 由来：宿主把每句 push_message(ai_behavior="respond") 当成一次完整 LLM turn，
+# 实测 submit → tts_done ≈ 7~10 秒；而 min_gap_s 只有 2 秒 → 队列越积越长，
+# 旧句子（20 秒前的血量/受击）照样会被念出来 = "播报过时"。
+# 宿主已经支持 metadata.expires_in_s（proactive_bridge 转发 → character_runtime 换算
+# 截止时间 → ProactiveDeliveryManager._drop_stale 过期即丢），所以插件每句都带一个
+# "这句话还能成立多久"的秒数。**非法值（<= 0 / NaN / Inf）一律回落默认**：
+# 0 在宿主那边等于"永不过期"，正是本版要修的毛病。
+#   critical（阵亡/着火/残血）  默认 14 秒
+#   warning（战况/受击/机制）   默认 8 秒
+#   info（装填完成/火灭/开场）  默认 6 秒
+#   battle_end（结算长句）      默认 60 秒
+#   battle_start（开场白）      默认 20 秒
+speech_ttl_critical = 14.0
+speech_ttl_warning = 8.0
+speech_ttl_info = 6.0
+speech_ttl_battle_end = 60.0
+speech_ttl_battle_start = 20.0
+
+# 死后静默窗（秒）：you_died 说出口之后这么久之内，除结算（battle_end）外**不再提交任何
+# 一句**（候选直接丢，日志 drop <id> reason=death_quiet(剩x.xs)）。
+# 为什么：阵亡那句就够玩家缓几秒了，这段时间的"还有八百血/挨了一下"排到队列里，
+# 出口时早就过时。0 = 关（回到 v2.27 的行为）；上限 60（越界裁剪）。
+death_quiet_s = 6.0
+
+# ── v2.34/v2.35：弹夹/连发「整梭累计」窗口 + 协助播报静默 ──
+# 数据源：客户端 资源包 的 gun.clip.count/rate，由
+# tools/gen_vehicle_clip_params.py 生成 data/vehicle_clip_params.json。
+# v2.35 起分流只剩两档：
+#   全部非弹鼓车 → 整梭累计：窗口内 you_shot 先挂起，窗口结束一次性出口、伤害求和；
+#   弹鼓/自动装填车 → 不走累计，仍走它自己的逐发表（burst 由既有合并逻辑合成）；
+#   车辆参数缺失 → 回落逐发实时 + 一行 WARN。
+# 窗口 deadline = 最后一发时刻 + 该车短装填 + 余量，每来一发刷新；
+# 总跨度软上限 = min(短装填 × (弹夹容量 − 1) × 1.2, clip_burst_max_s)，
+# 超了就强制出口并开新窗口继续累计（后面的发不会丢）。
+# 长窗口期间其它事件照常立即从唯一仲裁队列出口，只有「造成伤害」这一组被延后。
+# ⚠️ 下面三个都是**实测初值**（2026-11-09：54 门连发车相邻发间隔 0.02~0.4s；
+#    238 门弹夹车 0.5~10s、中位 2.5s、91% 超过 1s），后续要用大量弹夹车实战数据校准。
+
+# 最后一发之后的收口余量（秒）：实测发间隔 0.02~0.4s，留 0.6s 接住最后一发。
+# 0 = 不留余量。
+# ⚠️ v2.38 起本键**只决定 ≤1.0s 档**（连发/速射弹夹）；更长的短装填按分档表
+#    （≤1.0→0.6 / (1.0,1.5]→1.5 / (1.5,2.0]→1.3 / (2.0,3.0]→1.1 / (3.0,5.0]→0.9 / >5.0→0.8，
+#    见 arbiter/config_speech.py 的 fire_margin_for），改本键动不了那些档。
+clip_burst_margin_s = 0.6
+
+# 窗口总跨度**软上限**（秒）：默认 10.0；超了就强制出口并开新窗口继续累计。
+# 0 = 窗口在起点立即收口（等于关掉累计）；上限 60，越界裁剪。
+# ⚠️ v2.44 起本键只决定**老 mod 的累计窗口**（数据端没发 you_fired 时的 ClipBurstWindow）；
+#    现在的开火序列按本车算上限，见下面的 clip_cap_* 三个键。
+clip_burst_max_s = 10.0
+
+# ── v2.44：整梭窗口上限「按弹夹容量放宽」（只改窗口上限，其余判据不动）──
+# 每次**开梭**时按本车算这一梭的上限：
+#   cap_eff = min(clip_cap_hard, max(clip_cap_base, 短装填 × 弹夹容量 × clip_cap_k))
+# 动机（2026-11-15 21:06 LTC II 实机）：绝对 10s 与车无关，LTC II（弹夹 10 发 /
+# 短装填 2.0s）打满要 ~20s → 第一梭 fired=5 reason=soft_cap、第二梭 fired=5 reason=empty，
+# 满弹夹被打成两句。LTC II 现在 → 2.0×10×1.15 = 23.0s（一句）。
+# ⛔ 车辆参数取不到（容量/短装填缺失或 <= 0）→ 回落到 clip_cap_base（10.0），**绝不放宽**。
+# ⛔ 这里只动窗口上限：打空立刻收口、"短装填未完不收口"、瞄准加成、0.6s 余量都不动。
+# 三个量都是"量纲可调"：上限 120s / 松量系数上限 10，越界裁剪而不是回落。
+# hard = 0 等于关掉累计（沿用 clip_burst_max_s=0 的历史语义）。
+clip_cap_k = 1.15
+clip_cap_hard = 30.0
+clip_cap_base = 10.0
+
+# 协助播报静默（秒）：任意一条协助说出口后，这么多秒内不再说协助；
+# 平铺一条阈值，**不按车辆等级/伤害分档**（等级跨度太大，不能一概而论）。
+# 静默期内协助事件继续增加也不会重置伤害窗口的计时/deadline。0 = 回落到原表 15 秒。
+assist_quiet_s = 3.0
+
+# ── v2.37：整梭播报里要不要带「中」（命中未穿）──
+# true（默认）= 三层口径：五中三穿一 → 「五中三穿一，620。」
+# false       = 忽略"中"，退回两层的「X穿X」：→ 「五穿一，620。」
+#               （只在日志留一行 drop you_shot reason=hit_in_report_off，不播报）
+# ⛔ 只影响"中 + 穿同时存在"那一档：全中零穿「四中零穿，全跳开了……」与空梭分级
+#    （「四发全飞，这梭子白打了。」）的口径不受影响 —— 那两句没有"穿"可报。
+# 实战觉得"中"太吵就写 false 退回，不用改代码。
+shot_hit_in_report = true
+
+# ── v2.76：回放（录像）期间完全静音 ──
+# true（默认）= 该帧 state.json 顶层 replay == true 时**一个 cue 都不产生**
+#               （battle_start / you_* / team_* / battle_end 全部，含结算），
+#               也**不写**战绩账本 neko_battles.jsonl（回放不是真战，别污染均伤统计）；
+#               去重 / 派生基线 / 换局这些内部状态照常推进，每次进回放只打一行日志。
+# false       = 完全回到 v2.75 的行为（回放里的 battle_end 结果仍可播）。
+# 脏值回落 true：这条开关的用意就是"回放别吵"，读不懂时按静音那一侧处理。
+replay_silent = true
