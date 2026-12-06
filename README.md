@@ -153,6 +153,12 @@
 
 ---
 
+## 许可
+
+- 代码许可：**Apache License 2.0**，见 [LICENSE](LICENSE)。
+- 版权与免责：见 [NOTICE](NOTICE)（非官方粉丝作品，与 Wargaming 无关；不包含、不链接、不分发任何游戏客户端代码）。
+- 贡献约定：见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
 ## 文档索引
 
 | 文档 | 内容 |
