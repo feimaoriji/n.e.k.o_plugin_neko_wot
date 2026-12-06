@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: read
+  id-token: write        # 上游 plugin-market-verify 的 attest job 需要
+  attestations: write    # 同上：生成构建来源证明
 
 jobs:
   verify:
