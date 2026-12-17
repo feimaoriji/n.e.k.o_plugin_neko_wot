@@ -1,6 +1,6 @@
 """v2.72：新增 ``you_sight_ready`` 话术（WZ-219「红外搜索与跟踪系统」就绪）。
 
-任务书（2026-11-28）口径，逐条落成用例：
+规格（2026-11-28）口径，逐条落成用例：
 
 | 约束 | 用例 |
 |---|---|
@@ -173,7 +173,7 @@ def test_cap_hit_is_logged_only_once():
 # ============================================================ ④ 档位 / 优先级
 def test_level_priority_and_density_match_the_contract():
     assert arbiter_mod.EVENT_LEVELS[SIGHT] == arbiter_mod.LEVEL_INFO
-    # 任务书 见设计文档：放在 ``idle_company`` 那一档之上、``you_shot`` 之下。
+    # 规格 §2：放在 ``idle_company`` 那一档之上、``you_shot`` 之下。
     assert arbiter_mod.PRIORITY[SIGHT] > arbiter_mod.PRIORITY["idle_company"]
     assert arbiter_mod.PRIORITY[SIGHT] < arbiter_mod.PRIORITY["you_shot"]
     # ⛔ 不压开场句（无 PRIORITY 条目 = 默认 10）/ 装填 / 火灭：它们都该先出口。

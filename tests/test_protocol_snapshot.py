@@ -33,8 +33,8 @@ arbiter_mod = _pkg.arbiter
 state_reader = _pkg.state_reader
 
 FIXTURES = pathlib.Path(__file__).parent / "fixtures"
-BATTLE_FRAME = FIXTURES / "frame_public_battle.json"
-END_FRAME = FIXTURES / "frame_public_battle_end.json"
+BATTLE_FRAME = FIXTURES / "frame_v1_battle.json"
+END_FRAME = FIXTURES / "frame_v1_battle_end.json"
 
 # 插件真的读过/渲染过的顶层键（少一个 = 协议漂移）
 TOP_LEVEL_KEYS = ("schema", "seq", "ts", "mode", "arena_id", "me", "team", "result", "events")

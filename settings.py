@@ -12,6 +12,18 @@ from typing import Any, Mapping
 
 SECTION = "neko_wot"
 
+# ---- 阶段 1：游戏目录（面板「mod 状态」卡用的唯一一个新配置键）----
+#
+# 为什么要有它：插件能自动找到游戏目录（注册表 / 常见路径），但玩家的安装位置
+# 千奇百怪（移动硬盘、绿色版、国服/外服两个客户端），自动找不到时面板必须能把
+# 玩家**亲手确认过**的目录记下来 —— 否则每次打开面板都只能说"没找到游戏"。
+#
+# 默认空串 = **不指定，走自动发现**。脏值（非字符串 / 空白）一律当空串处理
+# （配置层一贯口径：读不懂就当没配，绝不抛异常、也绝不猜某个盘符）。
+# ⚠️ 这个键**不在面板可写白名单**（``panel.PANEL_KEYS``）里：它是自由文本路径，
+# 不适合走那套滑块/开关/枚举的 schema，改由专门的 ``set_game_dir`` 动作写入。
+DEFAULT_WOT_GAME_DIR = ""
+
 # 输出模式（v2.9 起；v2.12 起三模式）：决定"这句审过的台词怎么送出去"。
 #
 # * ``verbatim``（默认）—— **原文被复述出来**：``ai_behavior="respond"`` + ``visibility=[]``，
@@ -56,9 +68,9 @@ INFO_CHANNELS = (INFO_CHANNEL_VOICE, INFO_CHANNEL_BUBBLE)
 INTERRUPT_MODES = ("off", "critical", "all")
 DEFAULT_INTERRUPT_MODE = "critical"
 
-# 队伍事件（队友击杀 / 队友阵亡）默认**不出声**（v1.30 / 任务书 US-004）。
+# 队伍事件（队友击杀 / 队友阵亡）默认**不出声**（v1.30 / 规格 US-004）。
 #
-# 用户 2026-11-01 原话：「没必要，击杀播报只聚焦用户本人」—— 那一局 15 次队友击杀
+# 作者 2026-11-01 原话：「没必要，击杀播报只聚焦用户本人」—— 那一局 15 次队友击杀
 # 全播了。所以这两个派生 id 默认零播报，想听的人显式打开。
 #
 # 打开后只按 ``info`` 档说（不占 warning/critical，也不抢那两档的话），仍受同类
@@ -75,7 +87,7 @@ DEFAULT_DEBUG_LOG = True
 
 # ---- v2.18 / P1「陪伴四件套」的五把旋钮 ----
 #
-# 路线图 `docs/COMPANION_ROADMAP.md` 见设计文档 的 C1/C2/C3/C4/C8。五条都是"说得更像人"，
+# 路线图 `docs/COMPANION_ROADMAP.md` #3 的 C1/C2/C3/C4/C8。五条都是"说得更像人"，
 # 不新增任何"播什么"的敌方情报；默认值一律取**更安静/更克制**的那一档：
 #
 # * ``history_enabled``（C2 战绩账本）：False = **不写不读、一个字节都不落盘**。
@@ -261,8 +273,8 @@ CLIP_CAP_K_BOUNDS = (0.0, 10.0)
 CLIP_CAP_HARD_BOUNDS = (0.0, 120.0)
 CLIP_CAP_BASE_BOUNDS = (0.0, 120.0)
 
-# ---- v2.37：「中」要不要进整梭播报（用户 2026-11-10 要求可退）----
-# 用户原话：「如果后面实战发现'中'太吵了可能还是X穿X这样最好」——所以它必须是**配置键**，
+# ---- v2.37：「中」要不要进整梭播报（作者 2026-11-10 要求可退）----
+# 作者原话：「如果后面实战发现'中'太吵了可能还是X穿X这样最好」——所以它必须是**配置键**，
 # 实战觉得吵就写 ``shot_hit_in_report = false`` 退回「X穿X」，不用改代码。
 #
 # * True（默认）—— 维持三层口径：**有未穿、也有穿**（``hit - pen > 0 且 pen > 0``）
@@ -278,7 +290,7 @@ DEFAULT_SHOT_HIT_IN_REPORT = True
 
 # ---- v2.76：回放（录像）期间完全静音 ----
 #
-# 背景（2026-11-29 开发派单，用户："战雷插件是写死回放不播报"）：``state.json`` 顶层
+# 背景（2026-11-29 开发派单，作者："战雷插件是写死回放不播报"）：``state.json`` 顶层
 # 有 ``replay``（mod ``payload["replay"] = self._replay_flag()``，真机实测 ``replay: true``），
 # 插件原来只做到"部分静音"：多数事件靠"回放三键 null"被挡，但 ``battle_end``（结果）仍会播
 # （见 ``tests/test_result_shapes_v125.py::test_replay_shaped_result_still_speaks``）。
@@ -292,9 +304,43 @@ DEFAULT_SHOT_HIT_IN_REPORT = True
 #   "回放别吵"，读不懂时落到"静音"那一侧才安全；想听回放的人显式写 ``false`` 即可。
 DEFAULT_REPLAY_SILENT = True
 
+# v2.80 追加：允许自动扫描游戏目录（默认开）。
+#
+# 关掉 = 只查配置 / 启动器 ``preferences.xml`` / 注册表（含卸载信息），
+# 完全跳过固定盘扫描段 —— 手里有移动硬盘 / 大盘 / 慢盘，或者不想让面板多等一会儿时用。
+# 脏值回落 **True**：这个开关的默认就是"开"，读不懂时保持原行为更安全；
+# 要关的人显式写 ``false``。
+DEFAULT_AUTO_SCAN = True
+
+# ---- 阶段 2：mod 一键安装（0.1.1）----
+# 打开面板时是否**自动查一次**最新版（只查不装）。
+#
+# 默认 **True**（2026-12-06 已拍板）：面板打开就是"有没有新版"的入口，要手动点一次才知道
+# 有没有更新的话，大多数人根本不会点。它只读发布源的版本索引：
+# GitHub 一步（``releases/latest/download/latest.json`` 稳定别名，302 到资产）、
+# Gitee 两步（OpenAPI 取 ``tag_name`` → 该 tag 的 ``latest.json``），每个响应 ≤256 KB；
+# 不下载发布包、不写游戏目录、不装任何东西。
+# 脏值回落 **True**：这条开关的语义是"帮我看一眼有没有新版"，读不懂时按默认值来；
+# 不想让它联网的人显式写 ``false``。
+DEFAULT_MOD_AUTO_CHECK = True
+
+# mod 发布源渠道：``auto``（先 Gitee 再 GitHub）/ ``gitee`` / ``github``。
+# 默认 ``auto``：两个源的内容由发布者保证一致，谁先通就用谁 —— 只写一个源等于把一半
+# 玩家的安装按钮绑在"那个源今天能不能打开"上。
+DEFAULT_MOD_CHANNEL = "auto"
+#: ``mod_channel`` 的合法值（顺序即"自动检查"的尝试顺序）。
+MOD_CHANNELS: tuple[str, ...] = ("auto", "gitee", "github")
+
 DEFAULTS: dict[str, Any] = {
     "dry_run": True,
     "state_path": "",
+    # 阶段 1：游戏目录（空串 = 自动发现；见上面 DEFAULT_WOT_GAME_DIR 的注释）。
+    "wot_game_dir": DEFAULT_WOT_GAME_DIR,
+    # v2.80 追加：自动扫描开关（False = 跳过盘符扫描段）。
+    "auto_scan": DEFAULT_AUTO_SCAN,
+    # 阶段 2：打开面板自动检查更新（只查不装）+ 发布源渠道。
+    "mod_auto_check": DEFAULT_MOD_AUTO_CHECK,
+    "mod_channel": DEFAULT_MOD_CHANNEL,
     "poll_interval_s": 0.25,
     "stale_seconds": 5.0,
     "min_gap_s": 2.0,
@@ -378,6 +424,15 @@ SPEECH_BURST_BOUNDS = (1, 20)
 class Settings:
     dry_run: bool = DEFAULTS["dry_run"]
     state_path: str = DEFAULTS["state_path"]
+    # 阶段 1：游戏根目录（空串 = 自动找；面板「填入游戏目录」写的就是它）。
+    wot_game_dir: str = DEFAULTS["wot_game_dir"]
+    # v2.80 追加：自动扫描开关（False = 跳过固定盘扫描段，只查配置/启动器/注册表）。
+    auto_scan: bool = DEFAULTS["auto_scan"]
+    # ---- 阶段 2：mod 一键安装（0.1.1）----
+    # 打开面板时自动查一次最新版（只查不装）；False = 一个请求都不发，面板只显示"已关闭"。
+    mod_auto_check: bool = DEFAULTS["mod_auto_check"]
+    # 发布源渠道：auto / gitee / github（脏值在 parse_settings 里回落 auto）。
+    mod_channel: str = DEFAULTS["mod_channel"]
     poll_interval_s: float = DEFAULTS["poll_interval_s"]
     stale_seconds: float = DEFAULTS["stale_seconds"]
     min_gap_s: float = DEFAULTS["min_gap_s"]
@@ -478,6 +533,15 @@ def parse_settings(section: object) -> Settings:
     return Settings(
         dry_run=_as_bool(raw.get("dry_run"), DEFAULTS["dry_run"]),
         state_path=_as_path(raw.get("state_path")),
+        # 阶段 1：脏值（非字符串 / 空白）当空串 —— 空串的含义是"走自动发现"，
+        # 比"记下一个猜出来的盘符"安全得多（``mod_probe`` 找不到也不会抛异常）。
+        wot_game_dir=_as_path(raw.get("wot_game_dir")),
+        # v2.80 追加：读不懂时回落 True（默认就是开；关掉要显式写 false）。
+        auto_scan=_as_bool(raw.get("auto_scan"), DEFAULTS["auto_scan"]),
+        # 阶段 2：读不懂时回落 True（"帮我看一眼有没有新版"）；关掉要显式写 false。
+        mod_auto_check=_as_bool(raw.get("mod_auto_check"), DEFAULTS["mod_auto_check"]),
+        # 阶段 2：渠道只认 auto / gitee / github，脏值回落 auto（两个源都试）。
+        mod_channel=_as_channel(raw.get("mod_channel")),
         poll_interval_s=_as_float(raw.get("poll_interval_s"), DEFAULTS["poll_interval_s"], POLL_INTERVAL_BOUNDS),
         stale_seconds=_as_float(raw.get("stale_seconds"), DEFAULTS["stale_seconds"], STALE_BOUNDS),
         min_gap_s=_as_float(raw.get("min_gap_s"), DEFAULTS["min_gap_s"], MIN_GAP_BOUNDS),
@@ -605,7 +669,7 @@ def _resolve_output_mode(value: object) -> tuple[str, bool]:
 def _resolve_interrupt_mode(raw: Mapping[str, Any]) -> str:
     """``interrupt_mode`` 三档的唯一解析口（含老键 ``interrupt_enabled`` 兼容）。
 
-    顺序（v2.58 任务书）：``interrupt_mode`` 显式且合法 > ``interrupt_enabled``
+    顺序（v2.58 规格）：``interrupt_mode`` 显式且合法 > ``interrupt_enabled``
     （沿用 :func:`_as_bool` 的口径：``"no"``/``0`` → ``off``，读不懂 → 默认 True →
     ``critical``）> 默认 ``critical``。**永不抛异常**（配置层一贯口径）。
     """
@@ -671,6 +735,16 @@ def _as_bool(value: object, default: bool) -> bool:
 
 def _as_path(value: object) -> str:
     return value.strip() if isinstance(value, str) and value.strip() else ""
+
+
+def _as_channel(value: object) -> str:
+    """``mod_channel`` 的收口：只认 auto / gitee / github，其它一律回落 auto。
+
+    回落方向选 ``auto``（不是 gitee / github 里任一个）：脏值意味着"不知道想要哪个源"，
+    这时两个源都试比赌一个更安全 —— 赌错了就是"检查更新永远失败"。
+    """
+    text = value.strip().lower() if isinstance(value, str) else ""
+    return text if text in MOD_CHANNELS else DEFAULT_MOD_CHANNEL
 
 
 def _as_float(value: object, default: float, bounds: tuple[float, float]) -> float:

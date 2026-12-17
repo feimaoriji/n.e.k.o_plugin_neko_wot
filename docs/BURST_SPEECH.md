@@ -2,8 +2,8 @@
 
 > 建立 2026-11-09 23:40 ｜ 维护：开发 ｜ 状态：**设计已定稿；插件侧 v2.36 已实现，mod v1.54 待开工**
 > 为什么有这个文件：这条线是多次对话里一点点磨出来的（上下文压缩会丢细节），
-> **凡是要动手改代码，先读本文件 见设计文档 的拍板表**，别凭记忆重推。
-> 插件侧落点见 见设计文档（符号名，⛔ 不写行号）。
+> **凡是要动手改代码，先读本文件 §2 的拍板表**，别凭记忆重推。
+> 插件侧落点见 §11（符号名，⛔ 不写行号）。
 
 ---
 
@@ -39,8 +39,8 @@
 | # | 拍板内容 | 结论 | 来源 |
 |---|---|---|---|
 | P1 | 累计窗口会不会变成"累计播报"？ | 不设 T_MAX；一梭一句。理由：本车最大连续输出 = `短装填 ×(容量−1)`，拆成 2~3 次反而不自然。长窗口期间**其他待仲裁事件照常播报**（pending 不进仲裁队列） | 2026-11-09 seq 57929 |
-| P2 | 窗口公式 | `deadline = min(首发 + 短装填×(容量−1) + 余量, 上一发 + 短装填 + 余量)`。⚠️ **v2.42 扩展**：idle 那一项改成 `上一发 + max(短装填 + 余量, 1.0×aim + 0.6)`（瞄准与短装填**取 max、不相加**），并叠上两道物理闸（打空 1.0s 宽限 / 没补完不收口，见 见设计文档） | seq 57930 / 57937 / 2026-11-15 拍板 |
-| P3 | 余量 | **0.6s**，且必须**含玩家瞄准期**（短装填后常有一小段瞄准再开火）。后续用大量弹夹车实战数据再调。**v2.38 修正：按短装填分档**（0.6 只对 ≤1.0s 的连发弹夹成立，见 见设计文档） | seq 57937 |
+| P2 | 窗口公式 | `deadline = min(首发 + 短装填×(容量−1) + 余量, 上一发 + 短装填 + 余量)`。⚠️ **v2.42 扩展**：idle 那一项改成 `上一发 + max(短装填 + 余量, 1.0×aim + 0.6)`（瞄准与短装填**取 max、不相加**），并叠上两道物理闸（打空 1.0s 宽限 / 没补完不收口，见 §7） | seq 57930 / 57937 / 2026-11-15 拍板 |
+| P3 | 余量 | **0.6s**，且必须**含玩家瞄准期**（短装填后常有一小段瞄准再开火）。后续用大量弹夹车实战数据再调。**v2.38 修正：按短装填分档**（0.6 只对 ≤1.0s 的连发弹夹成立，见 §7） | seq 57937 |
 | P4 | 短装填要不要实测校准 | **不要**。乘员/配件只影响长装填；按客户端白板值建静态表。天梯模式（最多缩短 50%）留开关，现在不实现 | seq 57929 |
 | P5 | 装填边界提前出口 | `clip 由 >0 → 0` 且出现 `clip_eta` / `drum_empty` / `drum_full` → **立刻结梭，不等窗口** | seq 57929 |
 | P6 | 队列架构 | **三层**：L0 事件确认层（只累计）→ L1 **唯一**仲裁队列（只收已确认结束的事件）→ L2 预算 + TTS 串行出口。优先级：受击/死亡 > 单发炮实时 > 弹夹整梭 > 协助 | seq 57929/57930 |
@@ -49,7 +49,7 @@
 | P9 | 分组键 | 一梭按**开火序列**分组，派生 `burst`（本梭发数）/ `burst_focus`（同目标连续发数） | seq 57939 |
 | P10 | v2.35 A 档（已上机） | 非弹鼓车全部走整梭累计，`clip_max = 10.0s` 软上限 | seq 57988~57991 |
 | P11 | 话术口径 | 用社区说法：**「四穿三」「五发五中三穿」**（发数 / 中数 / 穿数）。⚠️ **v2.45：「中」= 命中总数（含穿透）**，三层是包含关系 `穿 ⊆ 中 ⊆ 发`（用户 2026-11-15 21:3x：「计数口径必须改」；此前 `hit` 只算未穿，才会说出「五发二中三穿」）。⚠️ v2.37：三层里的**「中」受配置键 `shot_hit_in_report` 控制**（默认 `true`）；实战嫌"中"吵就设 `false`，退回两层的「X发X穿」（5 发 1 穿 →「五发一穿」），只在日志留 `hit_in_report_off`。全中零穿 / 空梭分级不受影响 | 2026-11-09 23:36 / 2026-11-10 v2.37 / 2026-11-15 v2.45 |
-| P12 | 空梭 | **要播，而且要调侃**（情感陪伴 > 数据播报），但分级见 见设计文档 | 2026-11-09 23:36 |
+| P12 | 空梭 | **要播，而且要调侃**（情感陪伴 > 数据播报），但分级见 §6 | 2026-11-09 23:36 |
 | P13 | 弹鼓车的两种性格 | **弹鼓车 = 「弹夹爆发 + 持续输出」两种性格并存**：弹夹爆发的整梭播报**不能丢**，持续输出期仍逐发实时 | 2026-11-09 23:40 |
 | P15 | 击杀能不能被 `speech_burst` 窗吞？ | **不能**：`you_killed` 提 critical（档内 34）+ `BURST_WINDOW_EXEMPT`。**只免 30 秒滑动窗，单局总量照旧计入**（`_speak_times` 照记），队列语义 / `PENDING_MAX` / `TTL` / `LATEST_WINS` 一个字节不动 | 2026-11-22 真局两次 `drop you_killed reason=speech_burst` |
 | P16 | 点射/爆发族（`<burst>`，`burst_count > 1`）整梭按什么收口？ | **只认 `clip == 0` 或 `span > cap`**，不许按短装填 deadline 收口（MBT-B 两次扳机隔 4~7s，deadline 4.4s 把它劈成两句）；普通弹夹车的 deadline 保持原样 | 2026-11-23 00:16 MBT-B 实测 |
@@ -81,7 +81,7 @@
   mod v1.54 把它落成正式事件 `you_fired`。
 - **穿**：`you_shot`（v1.53），一发动事件，带 `dmg > 0`。
 - **中**：v2.45 起 = 未穿（`dmg == 0`，v1.55 起写端照发）+ 穿透；两路都进同一个时间窗。
-  跳弹到底响哪个回调（`onVehicleHit` 带 0 伤害 / `showDamageFromShot` / 其它）仍是 见设计文档
+  跳弹到底响哪个回调（`onVehicleHit` 带 0 伤害 / `showDamageFromShot` / 其它）仍是 §9.1
   的遗留取证项 —— 它只影响"未穿"这一层的**来源**，不影响口径本身。
 
 **归属规则**：每一发占据时间窗 `[本发, 下一发)`，落在里面的命中事件记到这一发头上。
@@ -94,13 +94,13 @@
 ```
 L0 事件确认层（不进仲裁队列，只累计）
      ├ you_fired 序列（弹夹车 / 弹鼓车爆发段）→ 开火窗
-     ├ 命中归属（按 见设计文档 时间窗）
+     ├ 命中归属（按 §3 时间窗）
      ├ 协助（3.0s 静默为一轮，静默内累加并重置计时）
      └ 其它事件：不经过此层，直接入队
 L1 唯一仲裁队列（只收「已确认结束」的事件）
      受击/死亡 > 单发炮实时 > 弹夹整梭 > 协助
 L2 预算 + TTS 串行出口
-     伤害/协助各自额度，不吃单发炮的额度（详见 见设计文档 预算）
+     伤害/协助各自额度，不吃单发炮的额度（详见 §7 预算）
 ```
 
 ---
@@ -114,7 +114,7 @@ L2 预算 + TTS 串行出口
 | **弹夹爆发段** | 弹鼓里连续出弹（`drum.shape` rising/falling 的连发窗口内） | **整梭一句**：`四穿三，1230。`（和弹夹车同一套骨架，只是窗口用本车逐发表算） |
 | **持续输出段** | 逐发装填、鼓未空、间隔超出一个鼓内间隔 | **逐发实时**：`打了 420。` |
 
-- 两段的切换**由开火间隔自己决定**，不需要额外状态机：间隔 ≤ 本车鼓内间隔 + 余量（v2.38 起按短装填分档，见 见设计文档）→ 仍在爆发段；超出 → 爆发段结束、出口，下一发开新段。
+- 两段的切换**由开火间隔自己决定**，不需要额外状态机：间隔 ≤ 本车鼓内间隔 + 余量（v2.38 起按短装填分档，见 §7）→ 仍在爆发段；超出 → 爆发段结束、出口，下一发开新段。
 - ⛔ 绝不因为"是弹鼓车"就整体退回逐发实时 —— 那样会**丢掉弹夹爆发的整梭播报**（这正是 P13 要防的）。
 - 逐发表来源：`data/drum_intra.json`（离线从客户端 XML 生成，238 门弹夹 + 54 门连发 + 36 台弹鼓），运行时按车 tag + `clip_size` 匹配。
 
@@ -267,9 +267,9 @@ CLIP_AIM_K × aim + CLIP_AIM_JITTER_S)`。⛔ **不许写成 `short + K×aim`**�
 - [x] 窗口按 P2 公式（`min(首发 + 短装填×(容量−1) + 余量, 上一发 + 短装填 + 余量, 首发 + clip_max)`），
       修掉 `span=0.00s` 立即结梭 → `FireSequence._recompute_deadline`（容量 1 的软上限塌 0 也一并修掉）
 - [ ] 「首两发定表、之后自适应」的**实测校准**：按 P4 **明确不做**（短装填只取静态表白板值），留作将来
-- [x] 三层计数（发/中/穿）+ 话术模板→ `_render_fire_burst` + `phrases.json` 六个新档
-- [x] 弹鼓车双性格→ 开火序列对弹鼓车同样建，整梭 / 逐发由开火间隔自己分
-- [x] 空梭分级话术+ 长装填期出口 → `_empty_clip_count` + `EMPTY_CLIP_TIERS`
+- [x] 三层计数（发/中/穿）+ 话术模板（§6）→ `_render_fire_burst` + `phrases.json` 六个新档
+- [x] 弹鼓车双性格（§5）→ 开火序列对弹鼓车同样建，整梭 / 逐发由开火间隔自己分
+- [x] 空梭分级话术（§6）+ 长装填期出口 → `_empty_clip_count` + `EMPTY_CLIP_TIERS`
 - [x] 预算修正：单发 you_shot 不够 2 发不占池子；整梭优先 → `_is_free_budget_event` / `exempt_window`
 - [x] 装填明细降噪：弹夹车不再反复说「装满了」（每梭打完必然满），只留「最后一发」
       → `_reload_detail_step` 的 `clip_full_muted`（鼓车照旧）
@@ -289,12 +289,12 @@ CLIP_AIM_K × aim + CLIP_AIM_JITTER_S)`。⛔ **不许写成 `short + K×aim`**�
 | 日期 | 变更 |
 |---|---|
 | 2026-11-09 23:40 | 建文件：沉淀 P1~P13 拍板表、发/中/穿 数据模型、弹鼓车双性格、话术模板、v1.54/v2.36 待办 |
-| 2026-11-10 00:00 | 插件侧 v2.36 落地（见设计文档 七项全勾）：骨架换 `you_fired`（老 mod 自动退回 v2.35）、窗口按 P2 公式、三层计数 + 六个新话术档、弹鼓双性格、空梭三级、预算两处修正、装填降噪。验收 **1096 passed / 1 skipped** + ruff `All checks passed`（exit 0）。mod v1.54 仍未开工，`you_fired` 没来之前插件照 v2.35 跑。 |
-| 2026-11-10 22:30 | 插件侧 v2.37：① 受击未击穿话术主语定稿 —— 把"你"当宾语（`you_hit.blocked`「弹开了，没打穿你。」/ `blocked_plain`「没打穿你。」；旧句「打过来没打穿。」「打过来被弹开了。」「这发没打穿。」全部退役、测试锁死不回流）；② 新增配置键 `shot_hit_in_report`（默认 `true`）：关掉 = 忽略"中"、整梭退回「X穿X」+ 一行 `hit_in_report_off` 日志（P11 补充见 见设计文档）。全中零穿 / 空梭分级口径不动。 |
-| 2026-11-10 22:45 | 插件侧 **v2.38：开火序列「余量分档」** —— `deadline = 上一发 + 短装填 + 余量` 里的余量不再全体 0.6s，改按短装填分档（≤1.0→0.6 / (1.0,1.5]→1.5 / (1.5,2.0]→1.3 / (2.0,3.0]→1.1 / (3.0,5.0]→0.9 / >5.0→0.8，见 见设计文档）。纯函数 `fire_margin_for(short_reload_s)`（`arbiter/config_speech.py`，`arbiter.__all__` 导出）；`clip_burst_margin_s` 键与语义不动（只作用于 ≤1.0s 档）；`clip_max=10s` 软上限、三层计数、空梭分级、`you_fired` 缺参降级全部不动。`fire seq start` 行尾补 `margin= / short=`。新增 `tests/test_companion_v238_fire_margin.py`（16 例）。验收 **1119 passed / 1 skipped** + ruff exit 0。 |
+| 2026-11-10 00:00 | 插件侧 v2.36 落地（§8 七项全勾）：骨架换 `you_fired`（老 mod 自动退回 v2.35）、窗口按 P2 公式、三层计数 + 六个新话术档、弹鼓双性格、空梭三级、预算两处修正、装填降噪。验收 **1096 passed / 1 skipped** + ruff `All checks passed`（exit 0）。mod v1.54 仍未开工，`you_fired` 没来之前插件照 v2.35 跑。 |
+| 2026-11-10 22:30 | 插件侧 v2.37：① 受击未击穿话术主语定稿 —— 把"你"当宾语（`you_hit.blocked`「弹开了，没打穿你。」/ `blocked_plain`「没打穿你。」；旧句「打过来没打穿。」「打过来被弹开了。」「这发没打穿。」全部退役、测试锁死不回流）；② 新增配置键 `shot_hit_in_report`（默认 `true`）：关掉 = 忽略"中"、整梭退回「X穿X」+ 一行 `hit_in_report_off` 日志（P11 补充见 §6）。全中零穿 / 空梭分级口径不动。 |
+| 2026-11-10 22:45 | 插件侧 **v2.38：开火序列「余量分档」** —— `deadline = 上一发 + 短装填 + 余量` 里的余量不再全体 0.6s，改按短装填分档（≤1.0→0.6 / (1.0,1.5]→1.5 / (1.5,2.0]→1.3 / (2.0,3.0]→1.1 / (3.0,5.0]→0.9 / >5.0→0.8，见 §7）。纯函数 `fire_margin_for(short_reload_s)`（`arbiter/config_speech.py`，`arbiter.__all__` 导出）；`clip_burst_margin_s` 键与语义不动（只作用于 ≤1.0s 档）；`clip_max=10s` 软上限、三层计数、空梭分级、`you_fired` 缺参降级全部不动。`fire seq start` 行尾补 `margin= / short=`。新增 `tests/test_companion_v238_fire_margin.py`（16 例）。验收 **1119 passed / 1 skipped** + ruff exit 0。 |
 | 2026-11-14 18:40 | 插件侧 **v2.40：单发「命中未穿」拆独立键 `shot_blocked`** —— `you_shot` 组新增 `shot_blocked = ["没打穿他。"]`，`_render_fire_burst` 的单发未穿路径改取它；v2.36 的 `single_hit`「打上去没穿。」退役（测试锁死不回流）。受击侧 `you_hit.blocked_plain`「没打穿你。」**一个字没动**，两键分属两个事件组、代码里互不借用（`tests/test_companion_v240_blocked_plain.py` 用记录型 `PhraseBook` 证明取的是哪条键）。`phrase_matrix` 增一格 `you_shot|blocked_single`，黄金快照 97 → 98 格（预期变更）。零协议变更、零配置键。验收 **1133 passed / 1 skipped** + ruff exit 0 + `snapshot_phrases --check` 0。 |
 | 2026-11-15 21:2x | 插件侧 **v2.44：整梭窗口上限「按弹夹容量放宽」**（只改窗口上限）—— `cap_eff = min(30, max(10, 短装填 × 容量 × 1.15))` 每次开梭按本车算（LTC II → 23.0s）；新配置键 `clip_cap_k=1.15` / `clip_cap_hard=30.0` / `clip_cap_base=10.0`；参数缺失回落 10.0（绝不放宽）；`FireSequence.cap_s` 开梭即定；`clip_burst_max_s=10.0` 只剩老 `ClipBurstWindow` 路径。⛔ `empty` / 闸 B「短装填没补完不收口」/ `CLIP_AIM_K` / 余量分档一律不动。背景：2026-11-15 21:06 LTC II 满弹夹被绝对 10s 劈成两梭（`fired=5 soft_cap` + `fired=5 empty`）。新增 `tests/test_companion_v244_clip_cap.py`（9 例）；v236 "10 秒软上限"用例按新口径改写。验收 **1170 passed / 1 skipped** + ruff exit 0 + `gen_event_matrix --check` 0。 |
-| 2026-11-15 18:2x | 插件侧 **v2.42：整梭窗口加「瞄准时间」+ 两道物理闸**（见设计文档 拍板）—— ① 参数表每车多 `aim_time_s`（客户端 `<aimingTime>`，按"被选中 `<clip>` 的同一个炮"配对；205/205 覆盖，26 台与朴素取法不同）；② `idle_bound = last + max(short + 余量, 1.0×aim + 0.6)`（v2.43 起 K=1.0）（**max，不相加**；aim 缺失逐字节退回 v2.38）；③ 闸 A 打空 → 钉在 `empty_seen + 1.0s`（首次打空即全落账则立刻收口 `empty_all_accounted`）；④ 闸 B 没补完 → `pending_until` 只增不减、`clip_eta` 归零后再等 margin（`clip_pending`），仍受 `clip_max=10s` 硬顶；⑤ `fire seq close` 补 `clip= eta= aim=`。新增 `tests/test_companion_v242_aim_window.py`（11 例）。验收 **1148 passed / 1 skipped** + ruff exit 0。 |
+| 2026-11-15 18:2x | 插件侧 **v2.42：整梭窗口加「瞄准时间」+ 两道物理闸**（§15 拍板）—— ① 参数表每车多 `aim_time_s`（客户端 `<aimingTime>`，按"被选中 `<clip>` 的同一个炮"配对；205/205 覆盖，26 台与朴素取法不同）；② `idle_bound = last + max(short + 余量, 1.0×aim + 0.6)`（v2.43 起 K=1.0）（**max，不相加**；aim 缺失逐字节退回 v2.38）；③ 闸 A 打空 → 钉在 `empty_seen + 1.0s`（首次打空即全落账则立刻收口 `empty_all_accounted`）；④ 闸 B 没补完 → `pending_until` 只增不减、`clip_eta` 归零后再等 margin（`clip_pending`），仍受 `clip_max=10s` 硬顶；⑤ `fire seq close` 补 `clip= eta= aim=`。新增 `tests/test_companion_v242_aim_window.py`（11 例）。验收 **1148 passed / 1 skipped** + ruff exit 0。 |
 | 2026-11-15 21:3x | 插件侧 **v2.45：整梭汇总的「中」改成命中总数（含穿透）** —— 口径定案 `穿 ⊆ 中 ⊆ 发`（`0 <= pen <= hit <= fired`），"未穿"= `hit − pen`（派生），"打飞"= `fired − hit`；payload 的 `hit` 改为 `hits + pens`，`_render_fire_burst` 的判据改用派生 `hit_no_pen`、播报填总数，**模板一个字没改**；新增出口前硬不变量 `_count_invariant_violation`（违反 → 不播 + `drop you_shot reason=bad_count_invariant(fired/hit/pen/total)`）。背景：LTC II 2026-11-15 21:08:02（fired=5 / 2 未穿 / 3 穿 / 653）旧口径说成「五发二中三穿」。⛔ 单发未穿静默、`shot_blocked`、空梭分级、burst 合并、受击视角、弹鼓逐发表全不动；事件协议零变更。新增 `tests/test_companion_v245_hit_includes_pen.py`（7 例）；v236/v237/v238/v243 的期望文本与 `hit=` 日志按新口径更新。验收 **1178 passed / 1 skipped** + ruff exit 0 + `gen_event_matrix --check` 0。 |
 | 2026-11-23 00:1x | 插件侧 **v2.69**：① `burst_count > 1` 的整梭只认 `clip==0` / `span>cap`，不按 deadline 收口（P16）；② 「全在跳」仅 `pen==0`（P17）；③ 副武器 `you_shot` 降级单句；④ `own_state_gate` 同 tick 死亡豁免。新增 11 例。 |
 | 2026-11-22 21:0x | **P14：不做「还剩几秒能打 / 倒计时」这类会过期的播报**（与早前「80% 预警」同一条理由）。用户原话："等 tts 说出来早就过去十五秒了" —— 说话链路端到端延迟约 15 秒量级，任何"还剩 N 秒"的话到了耳朵里已经是错信息。**口径**：过热/冷却/装填这类播报一律只允许**状态陈述**（已经发生的事实，晚说也不假），不许写截止指令或倒计时；`test_the_two_lines_are_state_statements_not_deadline_orders` 是这条的守卫用例。**成因已由用户结案（勿再复验）**：延迟来自 **TTS 本体慢**（2026-11-22 前已实测过）；**队列积压不是原因** —— N.E.K.O 源码本身就对队列里过期的播报做丢弃。所以「调小 `speech_burst_max` / `interrupt_mode=all` 能让话更快到耳朵」这个假设**不成立**，不要再往这个方向优化；话术能做的只有**尽量短**。**推论（同一条理由的反面）**：任何"为了不误报而多等 N 秒再确认"的护栏（如"连续 3 秒认凉"）都是在 15 秒延迟上再叠加，**一律不做**；误报风险靠日志和真局密度观察解决，不靠给播报加延迟。 |
@@ -310,9 +310,9 @@ CLIP_AIM_K × aim + CLIP_AIM_JITTER_S)`。⛔ **不许写成 `short + K×aim`**�
 | P9 分组键 | `FireSequence`（一梭 = 一串 `you_fired`）；`_absorb_fired` / `_note_fired` |
 | P2/P3 窗口 | `FireSequence._recompute_deadline`（v2.38 起余量走 `config_speech.fire_margin_for(short_reload_s)`；v2.42 起 idle 项取 `max(short+余量, 1.0×aim+0.6)`；v2.44 起上限走 `config_speech.clip_cap_eff`，落在 `FireSequence.cap_s`）；两道物理闸在 `Arbiter._fire_sequence_deadline`，收口在 `_maybe_close_fire_sequence` |
 | P10 软上限 | 同上第三项 `started_at + clip_burst_max_s`；日志 `fire seq close … reason=soft_cap` |
-| 见设计文档 归属 | `FireSequence.attribute`（`FIRE_FLIGHT_OFFSET_S`，TODO 取证） |
-| 见设计文档 三层 | `_absorb_shot_results`（`dmg>0` 穿 / `dmg==0` 中，`_you_shot_result_fields`） |
-| 见设计文档 话术 | `_render_fire_burst`；`phrases.json` 的 `you_shot.clip_pen` / `clip_hit_pen` / `clip_hit_no_pen` / `clip_empty_1` / `clip_empty_2` / `shot_blocked`（v2.40 起；旧名 `single_hit`） |
+| §3 归属 | `FireSequence.attribute`（`FIRE_FLIGHT_OFFSET_S`，TODO 取证） |
+| §3 三层 | `_absorb_shot_results`（`dmg>0` 穿 / `dmg==0` 中，`_you_shot_result_fields`） |
+| §6 话术 | `_render_fire_burst`；`phrases.json` 的 `you_shot.clip_pen` / `clip_hit_pen` / `clip_hit_no_pen` / `clip_empty_1` / `clip_empty_2` / `shot_blocked`（v2.40 起；旧名 `single_hit`） |
 | P12 空梭 | `_empty_clip_count` + `EMPTY_CLIP_TIERS` |
 | P13 弹鼓 | 弹鼓车同样走 `FireSequence`（`_clip_ctx["drum"]` 只进日志/判据，不再决定"退回逐发"）；孤发收口后就是 `single` |
 | 预算 | `_is_free_budget_event`（单发免费）/ `_budget_allows(exempt_window=…)` / `_budget_record(free=…)` / `_enqueue(exempt_window=…)` |

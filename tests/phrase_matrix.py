@@ -20,12 +20,12 @@ from typing import Any
 # 每格：``name`` 唯一（用作快照的键）、``event`` 是被喂进去的事件 id，
 # 其余是可选覆盖：``payload`` / ``me`` / ``team`` / ``arena`` / ``result`` /
 # ``kills``（预置"这一局我已经数到几个"）/ ``seq``（决定低血俏皮话轮换、去重身份）/
-# ``rel_deg``（受击相对方位，度；``_render_one`` 按 HIT_DIRECTION 见设计文档 反算 payload）/
+# ``rel_deg``（受击相对方位，度；``_render_one`` 按 HIT_DIRECTION §5 反算 payload）/
 # ``arbiter``（构造参数覆盖，例如 ``{"hit_direction_lr_enabled": True}``）/
 # ``flush_s``（v2.33：喂完那一条之后再喂一帧**没有事件**的状态帧，时刻取这个秒数 ——
 #   burst 合并类事件（``you_shot``）靠"静默满 ``BURST_GAP_S``"才出口，单帧喂进去
 #   只是把它收进缓存，拿不到句子）。
-# 定标报告里的一个真实车体朝向（见设计文档 的跳弹样本）。快照里**不允许**手写 yaw 猜角度。
+# 定标报告里的一个真实车体朝向（§4 的跳弹样本）。快照里**不允许**手写 yaw 猜角度。
 _HULL_YAW = -1.5383
 
 CASES: tuple[dict[str, Any], ...] = (
@@ -266,7 +266,7 @@ CASES: tuple[dict[str, Any], ...] = (
     {"name": "you_shot|blocked_single", "event": "you_shot", "payload": {"victim_id": 7, "dmg": 0},
      "pre_events": ({"id": "you_fired", "payload": {"fire_idx": 1, "gun": 1}},),
      "me": {"vehicle_name": "WZ-219", "health_ratio": 0.9, "alive": True}, "flush_s": 1.0},
-    # v2.22 / M1：方位按**相对车体**算（HIT_DIRECTION.md 见设计文档）；默认三档、左右八格另开。
+    # v2.22 / M1：方位按**相对车体**算（HIT_DIRECTION.md §5）；默认三档、左右八格另开。
     {"name": "you_hit|blocked", "event": "you_hit", "payload": {"blocked": True}},
     {"name": "you_hit|no_yaw", "event": "you_hit", "payload": {}},
     # 老格式（只有世界系 yaw_deg、没有 hull_yaw）→ 硬闸：只说"挨了一下"。

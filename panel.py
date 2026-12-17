@@ -3,9 +3,9 @@
 这个模块只放**纯数据 + 纯函数**：不 import 宿主、不读盘、不碰网络，单元测试可以直接
 ``parse(updates)``。插件壳 :mod:`__init__` 负责把它挂到 ``@ui.context`` / ``@ui.action`` 上。
 
-口径（v2.58 任务书 见设计文档 / 见设计文档）：
+口径（v2.58 面板规格：白名单与预设）：
 
-* **可写键只有** :data:`PANEL_KEYS` 里这 17 个（未知键一律 :class:`PanelError`，
+* **可写键只有** :data:`PANEL_KEYS` 里这 18 个（未知键一律 :class:`PanelError`，
   绝不静默吞掉）；
 * 数值**越界裁剪**到边界（沿用 ``settings.parse_settings`` 的容错风格），
   非法枚举值报错 —— 枚举写错是"用户点错了"，不是"配置写坏了"；
@@ -14,6 +14,9 @@
 * **v2.59 展示层**：:func:`display_text` / :func:`display_status` 只处理**面板展示副本**
   （``{MASTER_NAME}`` 消毒，播报原文不经过这里）；:func:`reason_text` 把决策原因翻成
   「中文短语（原始键）」，未收录的键原样显示。
+* **阶段 1 / mod 安装体检**：:func:`probe_action_payload` 是 ``probe_mod`` 动作的返回值
+  （判决全在 :mod:`neko_wot.mod_probe`）；:func:`normalize_game_dir` 是 ``set_game_dir``
+  动作的取值收口（``wot_game_dir`` **不在** :data:`PANEL_KEYS`，见下面那段注释）。
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
+from .mod_probe import probe
 from .settings import DEFAULTS, INTERRUPT_MODES
 
 #: 「说话多少」那 14 个键 + 「插话与运行」的 3 个键（**顺序即面板顺序**）。
@@ -45,9 +49,12 @@ SPEECH_KEYS: tuple[str, ...] = (
 
 INTERRUPT_KEYS: tuple[str, ...] = ("interrupt_mode", "dry_run", "replay_silent")
 
-PANEL_KEYS: tuple[str, ...] = SPEECH_KEYS + INTERRUPT_KEYS
+#: v2.80 追加：mod 安装页相关的可写开关（目前只有自动扫描）。
+MOD_KEYS: tuple[str, ...] = ("auto_scan",)
 
-#: 数值键 → ``(下限, 上限, 是否整数)``。边界按任务书 见设计文档（**不是** settings 里那套更宽的
+PANEL_KEYS: tuple[str, ...] = SPEECH_KEYS + INTERRUPT_KEYS + MOD_KEYS
+
+#: 数值键 → ``(下限, 上限, 是否整数)``。边界按面板规格（**不是** settings 里那套更宽的
 #: 物理边界）：面板上滑块拖到底就是这里的最值。
 NUMERIC_BOUNDS: dict[str, tuple[float, float, bool]] = {
     "min_gap_s": (0.5, 20.0, False),
@@ -71,13 +78,15 @@ BOOL_KEYS: frozenset[str] = frozenset(
         "debug_log",
         "dry_run",
         "replay_silent",
+        # v2.80 追加：自动扫描开关（关掉 = 跳过固定盘扫描段）。
+        "auto_scan",
     }
 )
 
 #: 枚举键 → 合法值（顺序即下拉/分段控件的顺序）。
 ENUM_KEYS: dict[str, tuple[str, ...]] = {"interrupt_mode": INTERRUPT_MODES}
 
-#: 三档预设（任务书 见设计文档）。「标准」必须逐值等于 ``settings.DEFAULTS``（有测试锁）。
+#: 三档预设（面板规格）。「标准」必须逐值等于 ``settings.DEFAULTS``（有测试锁）。
 PRESETS: dict[str, dict[str, Any]] = {
     "quiet": {
         "min_gap_s": 8.0,
@@ -301,6 +310,17 @@ SCHEMA: tuple[dict[str, Any], ...] = (
         "help_en": "While a replay is playing, say nothing at all and skip the battle ledger. "
         "On by default; off restores the old behaviour (the result line may still speak).",
     },
+    {
+        "key": "auto_scan",
+        "group": "mod",
+        "kind": "bool",
+        "label": "允许自动扫描游戏目录",
+        "label_en": "Auto-scan for the game folder",
+        "help": "找不到游戏时是否扫描本地固定盘的常见目录（最多 0.8 秒、每个目录最多 2000 项）。"
+        "关掉只查配置 / 启动器 / 注册表，面板不再为扫描多等。",
+        "help_en": "When the game folder is unknown, scan common folders on local fixed drives "
+        "(at most 0.8 s, 2000 entries per folder). Off = only config / launcher / registry.",
+    },
 )
 
 
@@ -311,9 +331,10 @@ class PanelError(ValueError):
 def schema_payload() -> list[dict[str, Any]]:
     """面板 schema 的**完整**形态（中英两套标签都给前端，前端按语言自取）。
 
-    ``zh-CN`` 那份 ``panel.tsx`` 取 ``label`` / ``help``，``panel.en.tsx`` 取
-    ``label_en`` / ``help_en`` —— 两份 TSX 拿到的结构完全一样，**只按 kind 渲染**，
-    谁都不许自己再写一份表单。
+    v2.77 起面板分成四页（``ui/overview.tsx`` / ``mod_panel.tsx`` / ``config_panel.tsx``
+    / ``logs_panel.tsx``），这份 schema 只给「配置」页用；前端按 ``props.locale`` 自取
+    ``label`` / ``help``（中文）或 ``label_en`` / ``help_en``（非中文）—— 四页拿到的
+    结构完全一样，**只按 kind 渲染**，谁都不许自己再写一份表单。
     """
     result: list[dict[str, Any]] = []
     for item in SCHEMA:
@@ -410,7 +431,7 @@ def normalize_updates(raw: object) -> dict[str, Any]:
 #
 # 背景（2026-11-22 真机截图）：「最近一句 / 最近决策」把 ``{MASTER_NAME}，我在呢，
 # 慢慢来。`` 原样印在面板上。语音链本身没问题 —— 宿主在**注入边界**把它展开成
-# 「用户，…」；坏的是面板直接显示了插件内部那句带占位符的原文。
+# 「作者，…」；坏的是面板直接显示了插件内部那句带占位符的原文。
 #
 # 两条硬规矩（改这一段之前先读）：
 #
@@ -611,6 +632,65 @@ _DYNAMIC_REASONS: tuple[tuple[str, str], ...] = (
 )
 
 
+# ======================================================== 阶段 1：mod 安装体检（只读）
+#
+# 面板「mod 状态」卡的两个入口都收在这里，和 ``normalize_updates`` 同一条口径：
+# 面板只负责**收口参数 / 给数据**，"怎么判"全在 :mod:`neko_wot.mod_probe`。
+# ⚠️ ``wot_game_dir`` **不进** :data:`PANEL_KEYS`：它是自由文本路径，不适合那套
+# 滑块/开关/枚举 schema，走专门的 ``set_game_dir`` 动作（面板上就是"填入游戏目录"）。
+#: 面板能接受的最长游戏目录（Windows ``MAX_PATH`` 上下的量级，留点余量）。
+GAME_DIR_MAX_CHARS = 260
+#: 路径里不许出现的字符：换行/制表会把配置写成两行，NUL 会让 Windows API 直接报错。
+_GAME_DIR_FORBIDDEN_CHARS = frozenset("\r\n\t\0")
+
+
+def probe_action_payload(settings: object = None) -> dict[str, Any]:
+    """``probe_mod`` 动作的返回值 —— 体检结果的**唯一**来源（薄到只剩一行，也不新造结构）。
+
+    形状由 :func:`neko_wot.mod_probe.probe` 定死（``status`` / ``game_root`` /
+    ``client_version`` / ``mods_dir`` / ``installed_version`` / ``files`` /
+    ``manifest``（``checked_n`` / ``bad`` / ``missing``）/ ``config_game_dir`` /
+    ``config_game_dir_valid`` / ``config_game_dir_error`` / ``config_source`` /
+    ``candidates`` / ``scan_skipped`` / ``scan_timed_out`` / ``game_running`` / ``notes``）；
+    前端只按这几个字段渲染，
+    不自己算状态。``config_game_dir`` 是配置里手填的目录（``""`` = 没配），
+    ``config_game_dir_valid`` / ``config_game_dir_error`` 说明它**像不像**游戏根
+    （不像时前端顶部弹一条 warning），``config_source`` 说明这次找到的目录来自
+    配置 / 配置无效已回退 / 启动器配置 / 注册表 / 盘符扫描 / 常见路径 —— 面板用它回显与报警。
+    ``candidates`` 是本次发现到的全部有效目录（v2.80 追加），多于一个时面板让玩家选；
+    选中后仍走 ``set_game_dir`` 落盘，不新增动作。
+    ``game_running``（0.1.1 收尾）是《坦克世界》进程三态：``True`` 正在运行 / ``False``
+    确认没在跑 / ``None`` 查不出来；只读，面板据此提示并禁用安装 / 卸载入口。
+    """
+    return probe(settings=settings)
+
+
+def normalize_game_dir(value: object) -> str:
+    """面板「填入游戏目录」的**字符串**收口（与 :func:`normalize_updates` 同一套口径）。
+
+    * ``""``（或只有空白）→ 返回 ``""`` = **清掉这个键，回到自动发现**（合法操作）；
+    * 成对引号会被剥掉（玩家常从资源管理器"复制文件地址"，带引号）；
+    * 非字符串 / 含换行、制表、NUL / 超过 :data:`GAME_DIR_MAX_CHARS` → :class:`PanelError`；
+    * **不判"像不像游戏目录"**：那是 ``set_game_dir`` 动作里
+      :func:`neko_wot.mod_probe.validate_game_dir` 的事（v2.79 起保存前必校验）。
+      "同一类判据只写一遍"这条规矩没变，只是搬到了真正做决定的地方；这里只管
+      "这个字符串能不能当路径写进配置"。
+    """
+    if not isinstance(value, str):
+        raise PanelError(f"游戏目录只接受字符串：{value!r}")
+    text = value.strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
+        text = text[1:-1].strip()
+    if not text:
+        return ""
+    if len(text) > GAME_DIR_MAX_CHARS:
+        raise PanelError(f"游戏目录太长（{len(text)} > {GAME_DIR_MAX_CHARS}）：{text[:40]}…")
+    bad = sorted({char for char in text if char in _GAME_DIR_FORBIDDEN_CHARS})
+    if bad:
+        raise PanelError(f"游戏目录里不能有换行 / 制表 / NUL：{bad!r}")
+    return text
+
+
 def _split_reason(reason: str) -> tuple[str, str]:
     """``idle_fill(剩49.2s)`` → ``("idle_fill", "剩49.2s")``（无参数就是空串）。"""
     if reason.endswith(")") and "(" in reason:
@@ -717,9 +797,11 @@ def display_status(status: Mapping[str, Any], *, master_name: str | None = None)
 __all__ = [
     "BOOL_KEYS",
     "ENUM_KEYS",
+    "GAME_DIR_MAX_CHARS",
     "INTERRUPT_KEYS",
     "MASTER_NAME_KEYS",
     "MASTER_NAME_PLACEHOLDER",
+    "MOD_KEYS",
     "NUMERIC_BOUNDS",
     "PANEL_KEYS",
     "PRESETS",
@@ -730,7 +812,9 @@ __all__ = [
     "defaults_for_panel",
     "display_status",
     "display_text",
+    "normalize_game_dir",
     "normalize_updates",
+    "probe_action_payload",
     "reason_text",
     "resolve_master_name",
     "schema_payload",

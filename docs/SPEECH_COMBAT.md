@@ -7,7 +7,7 @@
 
 判据（`arbiter.py` 的 `_derive` ⑧）：`mode == "battle"` 且 `3 <= arena.period < 4` 且
 **`arena.time_left`（显式剩余秒）≤ 60**，一局最多一次。数据源是 mod `v1.27` 起写进
-`arena.time_left` 的**整数剩余秒**（协议 见设计文档），插件不做任何换算。
+`arena.time_left` 的**整数剩余秒**（协议 §2.2），插件不做任何换算。
 
 | 情形 | 行为 | 为什么 |
 | --- | --- | --- |
@@ -26,7 +26,7 @@
 ## M3 前线 / 整局倒计时（v2.23，读 `arena.t_left` 推导值）
 
 **缺口不是话术不好，是前线局一句话都没有**：`time_low` 只认 `arena.time_left`（mod v1.27
-显式剩余秒），而**前线局那个键整局都不存在**（`DATA_PROTOCOL.md 见设计文档` 注 3：客户端只给
+显式剩余秒），而**前线局那个键整局都不存在**（`DATA_PROTOCOL.md §4.2` 注 3：客户端只给
 `periodEndTime` / `periodLength` 这类**绝对时间**，写端按红线不做减法反推）。mod **v1.40**
 补了 `arena.t_left` / `t_src` / `t_period`（照客户端自己的口径
 `max(0, periodEndTime - serverTime)` 每 tick 现算，**是推导值**），本版才开始消费。
@@ -86,7 +86,7 @@
 `suppressed`（"被盯上了"）的判据是：**6 秒窗内挨 ≥2 下 + 来弹方向分散（存在一对夹角 > 60°）**，
 **再掉 ≥10% 血**。v2.23 及以前的实现有一处读端 BUG，两条叠在一起才成了"永远误报"：
 
-- 方向取的是 `you_damaged.payload["hitDirYaw"]` —— 协议 见设计文档 的 `you_damaged` **没有这个键**
+- 方向取的是 `you_damaged.payload["hitDirYaw"]` —— 协议 §5.2 的 `you_damaged` **没有这个键**
   （只有 `health / delta / ratio_after / hits / last_ts`）→ 恒为 `None`；
 - 方向真正在 `you_hit` 上：`yaw`（**弧度**，世界系「攻击者 → 我」）/ `yaw_deg`（同一个量的度数版）。
 

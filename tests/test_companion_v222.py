@@ -3,15 +3,15 @@
 这一版修的是 BUG，不是"新功能没做"：v2.21 及以前 ``_hit_sector(payload["yaw_deg"])``
 把写端给的**世界系「敌→我」**的角直接当成"相对车体的方位"。结果"右边挨了一下"
 取决于车头朝哪个世界方向 —— 方位词是错的。协议明文写着"标定完成前读端不许自己
-解释正负号"（DATA_MAP 见设计文档 旧结论），而标定报告已经出来了。
+解释正负号"（DATA_MAP §9.7 旧结论），而标定报告已经出来了。
 
 依据：mod 仓 ``docs/HIT_DIRECTION.md``
-  见设计文档 结论：``hitDirYaw`` 是世界系**敌→我**，``== bearing_to_attacker + π``；
-  见设计文档 公式：``rel_deg = degrees(wrap_pi(yaw + π - hull_yaw))``；
-  见设计文档 第 2 条：``+90 = 右手边``这半个符号**还没做单边标定** → 默认档只给前/侧/后。
+  §1 结论：``hitDirYaw`` 是世界系**敌→我**，``== bearing_to_attacker + π``；
+  §5 公式：``rel_deg = degrees(wrap_pi(yaw + π - hull_yaw))``；
+  §6 第 2 条：``+90 = 右手边``这半个符号**还没做单边标定** → 默认档只给前/侧/后。
   （v2.26 已标定；v2.27 起 ``hit_direction_lr_enabled`` 默认 True，八格默认开。）
 
-自检闸（任务书 见设计文档 的 a~f）逐条对应：
+自检闸（规格 §3 的 a~f）逐条对应：
 
 | 闸 | 用例 |
 |---|---|
@@ -39,8 +39,8 @@ settings_mod = _pkg.settings
 plugin_mod = _pkg
 state_reader = _pkg.state_reader
 
-# 定标报告里出现过的一个真实车体朝向（见设计文档 的跳弹样本）。合成样本一律用它当 hull_yaw，
-# **yaw 由 见设计文档 公式反算**，不手写、不猜。
+# 定标报告里出现过的一个真实车体朝向（§4 的跳弹样本）。合成样本一律用它当 hull_yaw，
+# **yaw 由 §5 公式反算**，不手写、不猜。
 HULL_YAW = -1.5383
 
 NO_YAW_TEXT = "挨了一下。"
@@ -61,7 +61,7 @@ DIRECTION_WORDS = ("正前", "前", "后", "左", "右", "侧")
 
 # ------------------------------------------------------------------ 造帧 / 造角
 def _yaw_for(rel_deg: float, hull_yaw: float = HULL_YAW) -> float:
-    """按 HIT_DIRECTION 见设计文档 反算写端 ``yaw``（弧度）：给定期望的 rel_deg + hull_yaw。
+    """按 HIT_DIRECTION §5 反算写端 ``yaw``（弧度）：给定期望的 rel_deg + hull_yaw。
 
     ``rel = wrap_pi(yaw + π - hull)`` ⇒ ``yaw = wrap_pi(rel + hull - π)``。
     """
@@ -118,7 +118,7 @@ def test_a_eight_synthetic_samples_land_in_the_expected_band():
     """正前 / 正后 / 正左 / 正右 / 缺 hull / 缺 yaw+yaw_deg / hull=null / yaw 是字符串。
 
     正左/正右在**默认档**（左右关）都落在 ``side``（符号无关）；打开左右才分开。
-    这四条"正X"的 ``yaw`` 全部由 ``_yaw_for`` 按 见设计文档 反算，不手写角度。
+    这四条"正X"的 ``yaw`` 全部由 ``_yaw_for`` 按 §5 反算，不手写角度。
     """
     cases = [
         # (名字, payload, 默认档期望, 打开左右后的期望)
@@ -129,7 +129,7 @@ def test_a_eight_synthetic_samples_land_in_the_expected_band():
         ("missing_hull", {k: v for k, v in _hit_payload(0.0).items() if k != "hull_yaw"}, NO_YAW_TEXT, NO_YAW_TEXT),
         ("missing_yaw_and_yaw_deg", {"hull_yaw": HULL_YAW}, NO_YAW_TEXT, NO_YAW_TEXT),
         ("hull_null", {**_hit_payload(0.0), "hull_yaw": None}, NO_YAW_TEXT, NO_YAW_TEXT),
-        # yaw 是字符串 → 按任务书 A 段用同一个量的 yaw_deg 兜底（这条样本的 yaw 仍可读）
+        # yaw 是字符串 → 按规格 A 段用同一个量的 yaw_deg 兜底（这条样本的 yaw 仍可读）
         ("yaw_is_string", {**_hit_payload(0.0), "yaw": "1.6033"}, THREE_TIER_TEXT["front"], EIGHT_GRID_TEXT["front"]),
     ]
     for name, payload, want_default, want_lr in cases:
@@ -138,7 +138,7 @@ def test_a_eight_synthetic_samples_land_in_the_expected_band():
 
 
 def test_a_yaw_string_falls_back_to_yaw_deg():
-    """``yaw`` 不是数字时按任务书 A 段用 ``yaw_deg`` 兜底（同一个量的度数版）。"""
+    """``yaw`` 不是数字时按规格 A 段用 ``yaw_deg`` 兜底（同一个量的度数版）。"""
     payload = _hit_payload(90.0)
     payload["yaw"] = "not-a-number"
     assert _render(payload, lr_enabled=True) == EIGHT_GRID_TEXT["right"]

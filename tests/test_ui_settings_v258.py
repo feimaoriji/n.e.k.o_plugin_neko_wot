@@ -1,6 +1,6 @@
 """v2.58：N.E.K.O 面板（Hosted UI）—— schema / 预设 / 热更新 / 打断三档 / 急停 / 测试开口。
 
-对应任务书 §四.5 的八条自检闸（每条一个用例，逐条可跑）：
+对应规格 §四.5 的八条自检闸（每条一个用例，逐条可跑）：
 
 1. schema / 白名单里的每个键在 ``settings.DEFAULTS`` 里**存在**（防拼错）；
 2. 三档预设逐值断言，「标准」== ``DEFAULTS``；
@@ -85,7 +85,7 @@ def _patch_config_update(monkeypatch, plugin, written: list | None = None) -> No
 def test_schema_and_whitelist_keys_all_exist_in_defaults():
     schema_keys = [item["key"] for item in panel_mod.schema_payload()]
     assert schema_keys == list(PANEL_KEYS), "schema 顺序必须等于白名单顺序（面板顺序就是它）"
-    assert len(PANEL_KEYS) == 17
+    assert len(PANEL_KEYS) == 18
     for key in PANEL_KEYS:
         assert key in settings_mod.DEFAULTS, f"{key} 拼错或没进 DEFAULTS"
     # 每个键都必须能被 Settings 取到（面板的 settings 是从 Settings 上 getattr 的）
@@ -97,7 +97,7 @@ def test_schema_and_whitelist_keys_all_exist_in_defaults():
         assert item["kind"] in {"bool", "slider", "number", "enum"}, item
         assert item["label"] and item["label_en"], item
         assert item["help"] and item["help_en"], item
-        assert item["group"] in {"speech", "interrupt"}, item
+        assert item["group"] in {"speech", "interrupt", "mod"}, item
         if item["kind"] in {"slider", "number"}:
             assert item["min"] < item["max"] and item["step"] > 0, item
         if item["kind"] == "enum":
@@ -105,12 +105,13 @@ def test_schema_and_whitelist_keys_all_exist_in_defaults():
 
 
 def test_whitelist_keys_map_to_real_arbiter_attributes():
-    """每个可写键都必须真的落在 ``Arbiter`` 上（防拼错；任务书 见设计文档）。
+    """每个可写键都必须真的落在 ``Arbiter`` 上（防拼错；规格 §2.5）。
 
-    两个例外是**插件层**的键：``dry_run`` 由 ``_speak`` 读 ``self._settings``，
-    ``history_enabled`` 是账本对象本身的挂/摘（``arbiter.history``）。
+    几个例外是**插件层**的键：``dry_run`` 由 ``_speak`` 读 ``self._settings``，
+    ``history_enabled`` 是账本对象本身的挂/摘（``arbiter.history``），
+    ``auto_scan`` 只在 ``probe_mod`` 里读（仲裁器不关心）。
     """
-    plugin_only = {"dry_run", "history_enabled"}
+    plugin_only = {"dry_run", "history_enabled", "auto_scan"}
     params = set(inspect.signature(arbiter_mod.Arbiter.__init__).parameters)
     probe = arbiter_mod.Arbiter(debug_log=False)
     for key in PANEL_KEYS:
@@ -151,7 +152,7 @@ def test_presets_match_the_spec_and_normal_equals_defaults():
         "team_events_enabled": True,
         "m4_reload_detail": True,
     }
-    # 「标准」必须逐值等于出厂默认（任务书 见设计文档）
+    # 「标准」必须逐值等于出厂默认（规格 §2.3）
     for key, value in panel_mod.PRESETS["normal"].items():
         assert settings_mod.DEFAULTS[key] == value, key
     # 预设只碰白名单里的键，而且都能过同一条收口

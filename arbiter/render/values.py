@@ -20,7 +20,7 @@ def _low_hp_line(book: PhraseBook, event_seq: int) -> str | None:
     return book.text("you_damaged", "low_hp_wrapped", low_hp=lines[int(event_seq) % len(lines)])
 
 
-# 血量见底时的俏皮话（用户的口癖：剩个方向盘 / 螺丝钉）。轮着用，一局不重复。
+# 血量见底时的俏皮话（作者的口癖：剩个方向盘 / 螺丝钉）。轮着用，一局不重复。
 # v2.8 起正文在 ``phrases.json`` 的 ``you_damaged.low_hp``；这里保留常量是为了
 # **内置默认表与用例的对照**（``test_arbiter`` 拿它验轮换），运行期不读它。
 LOW_HP_LINES = DEFAULT_PHRASES["you_damaged"]["low_hp"]

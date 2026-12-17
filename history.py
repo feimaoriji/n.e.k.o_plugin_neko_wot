@@ -31,7 +31,7 @@ SCHEMA_VERSION = 1
 FILENAME = "neko_battles.jsonl"
 # 保留最近多少局。500 局 ≈ 一个普通人两三个月的量，文件也就几十 KB。
 MAX_ROWS = 500
-# 协议 见设计文档 的四个值；别的值一律当坏行（不猜、不折算）。
+# 协议 #5.3 的四个值；别的值一律当坏行（不猜、不折算）。
 RESULT_VALUES = frozenset({"win", "lose", "draw", "unknown"})
 TMP_SUFFIX = ".tmp"
 

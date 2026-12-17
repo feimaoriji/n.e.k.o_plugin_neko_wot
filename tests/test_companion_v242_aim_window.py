@@ -1,6 +1,6 @@
 """v2.42：整梭窗口加「瞄准时间」+ 两道物理闸（打空即收口 / 短装填未完不收口）。
 
-规格唯一来源：``<本机路径>\\data\\workspaces\\default\\WOT_TODO.md`` 见设计文档（2026-11-15 用户拍板）。
+规格唯一来源：需求单 §15（2026-11-15 用户拍板）。
 
 一句话口径：
 
@@ -255,7 +255,7 @@ def test_d_clip_eta_pending_holds_the_burst_then_closes():
 
 # ============================================ d') 自动装填机不被闸 B 拖住
 def test_d_prime_autoloader_is_not_held_by_clip_eta():
-    """闸 B 只对**非自动装填机**生效：auto-loader 补弹途中仍能开火，不该拖窗口。"""
+    """闸 B 只对**非自动装填机**生效（§15）：auto-loader 补弹途中仍能开火，不该拖窗口。"""
     d = _Drive(DUO)
     assert d.step(0.0, gun=_gun(2, clip_size=2, autoreloader=True)) is None
     assert d.step(0.10, [d.fired()], gun=_gun(2, clip_size=2, autoreloader=True)) is None

@@ -5,13 +5,13 @@
 
 # ============================================================ v2.20 / P3 断带 + 机制
 #
-# 只消费协议 见设计文档b / 见设计文档 已经存在的字段：``you_hit.crits_devices`` /
+# 只消费协议 #5.1b / #5.4 已经存在的字段：``you_hit.crits_devices`` /
 # ``crits_count`` / ``crits`` / ``blocked``、``me.mech``、``mode_switched.mech``。
 # ⛔ v2.20 这一块不造 ``canMakeDualShot`` / 过热温度这类清单外字段；
 # ``hull_yaw`` 是协议 v1.44 **已有的只读字段**，v2.22 / M1（见下方 v2.22 段）才消费。
 
 # ---- 断带 / 断轮双层播报 ----
-# 设备名 = ``VEHICLE_DEVICE_TYPE_NAMES`` 里的 track / wheel（见设计文档b 原文，小写）。
+# 设备名 = ``VEHICLE_DEVICE_TYPE_NAMES`` 里的 track / wheel（#5.1b 原文，小写）。
 # 位掩码：criticalDevices = mask & 4095；destroyedDevices = (mask >> 12) & 4095。
 TRACK_DEVICE_BITS: dict[str, int] = {"track": 1 << 4, "wheel": 1 << 9}
 TRACK_DESTROYED_SHIFT = 12
@@ -112,7 +112,7 @@ MECH_SWITCH_TIERS: dict[str, tuple[str, str]] = {
     "pillbox": ("pillbox_on", "pillbox_off"),
     "autocannon": ("autocannon_on", "autocannon_off"),
     "rocket": ("rocket_on", "rocket_off"),
-    # v2.68：可调引信只播**状态陈述**，⛔ 倒计时/催打（P14）。
+    # v2.68（#29.56）：可调引信只播**状态陈述**，⛔ 倒计时/催打（P14）。
     # 状态来源是 mod v1.70 归一后的 ``shellCalibration``（mode_switched.mech）。
     "shellCalibration": ("fuze_on", "fuze_off"),
 }
@@ -166,7 +166,7 @@ MECH_BOOST_ON_TIERS = frozenset(
 # 真机实证（2026-11-22 17:49，Ares 90 C）：温度每 ~0.3 s **+11**，撞到 ``max`` 触发
 # 过热；松手后 ``100 → 99.5 → 86.9 → 48.8 → 0``，约 **18 秒回零**。
 #
-# ⚠️ **只做 A（到顶）+ C（凉回来）两档，不做临界预警**（用户 2026-11-22 亲口）：
+# ⚠️ **只做 A（到顶）+ C（凉回来）两档，不做临界预警**（作者 2026-11-22 亲口）：
 # 插件把文本推给猫娘 → 她真正用 TTS 说出来，链路实测**约 15 秒**；"80% 预警"这种
 # 临界提示说出来时早就过了，纯废。所以话术一律写成**状态陈述**（"炮管烫了"／
 # "凉下来了"），⛔ 不许写"立刻停止"这类时限指令（15 秒后说"快停"很可笑）。
@@ -177,7 +177,7 @@ HEAT_OVERHEAT_RATIO = 0.99
 # "凉回来"的口径（v2.66 改）：**当前** ``value <= 1.0``（回到零附近，没在过热锁定里）。
 # 一直就是 0 的车（冷车）不会被念成"凉下来了" —— 拦住它的是下面的峰值阀门。
 HEAT_COOLED_VALUE = 1.0
-# ---- v2.66（用户 2026-11-22 20:1x 口径）：C 档改成**本轮峰值**判据，不做 A/C 配对 ----
+# ---- v2.66（作者 2026-11-22 20:1x 口径）：C 档改成**本轮峰值**判据，不做 A/C 配对 ----
 # 三条原话：① 配对（先说过「烫了」才准说「凉」）不行 —— A 被 gap/额度压掉时，
 # 「凉下来了」= 又能开火了，却永远说不出来（该说的没说）；
 # ② 卡在临界、没过热但接近过热后冷下来，也要能说一句；

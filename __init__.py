@@ -12,9 +12,11 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import time
 from collections import deque
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 
 from plugin.sdk.plugin import (
@@ -29,6 +31,7 @@ from plugin.sdk.plugin import (
     ui,
 )
 
+from . import mod_install
 from .arbiter import (
     DEFAULT_LEVEL,
     GAP_BYPASS,
@@ -40,13 +43,16 @@ from .arbiter import (
     Arbiter,
 )
 from .history import History
+from .mod_probe import validate_game_dir
 from .panel import (
     PANEL_KEYS,
     PRESETS,
     PanelError,
     defaults_for_panel,
     display_status,
+    normalize_game_dir,
     normalize_updates,
+    probe_action_payload,
     resolve_master_name,
     schema_payload,
     settings_for_panel,
@@ -84,7 +90,7 @@ POLL_TIMER_ID = "wot_poll"
 PUSH_SOURCE = "neko_wot"
 
 # ---- v2.58：N.E.K.O 面板（Hosted UI）----
-# 决策环形缓冲：``deque`` 留 20 条（任务书 见设计文档），面板只取最近 12 条。
+# 决策环形缓冲：``deque`` 留 20 条（面板展示规格：20 条），面板只取最近 12 条。
 RECENT_MAX = 20
 RECENT_FOR_PANEL = 12
 # 「测试开口」的固定台词：≤14 字、零数字、过 ENEMY 禁词闸（真机排障用，不占配额）。
@@ -173,6 +179,83 @@ def enforce_verbatim(approved: str, reply: object) -> str:
     return reply if isinstance(reply, str) else approved
 
 
+# 阶段 2：动作参数的布尔收口。面板传的是真 boolean（``{confirm: true}``），但手工调用 /
+# 别的插件可能传 ``"true"`` / ``1``。⚠️ 只认**明确为真**的那几种：``confirm`` 是"允许
+# 写游戏目录"的同意书，把 ``"no"`` / ``0`` / ``None`` 当假、把 ``"yes"`` 当真就行，
+# 但绝不许用 ``bool("false") is True`` 这种把否定当肯定。
+_TRUE_TEXTS = frozenset({"true", "1", "yes", "on", "确认", "是"})
+
+
+def _flag_is_true(value: object) -> bool:
+    """``True`` / ``1`` / ``"true"`` / ``"yes"`` → ``True``；其余（含 ``"false"``）→ ``False``。"""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return value == 1
+    if isinstance(value, str):
+        return value.strip().lower() in _TRUE_TEXTS
+    return False
+
+
+# 阶段 2（P1-3）：确认框与执行绑定。面板在确认框里显示的是**某一次** ``check_mod_update``
+# 的结果（version / sha256 / 写入文件数），点「确认」时把这三个值原样带回来；安装动作再拉
+# 一次 latest.json，只要对不上就拒绝（``stale_confirm``）—— 结构上堵死"显示 A 装 B"。
+def _expected_str(value: object) -> str | None:
+    """只认非空字符串（其余一律当"没传"，老面板不带这些参数时行为不变）。"""
+    if isinstance(value, str) and value.strip():
+        return value.strip()
+    return None
+
+
+def _expected_count(value: object) -> int | None:
+    """写入文件数：``int`` / 数字字符串；其它（含 bool / 负数）当"没传"。"""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value if value >= 0 else None
+    if isinstance(value, str) and value.strip().isdigit():
+        return int(value.strip())
+    return None
+
+
+def _require_confirm_matches(
+    latest: Mapping[str, Any],
+    *,
+    expected_version: str | None,
+    expected_sha256: str | None,
+    expected_files_n: int | None,
+) -> None:
+    """确认框那份 latest.json 与**现在**这份不一致 → ``stale_confirm``（提示重新确认）。
+
+    ``expected_*`` 全是 ``None``（老面板 / 手工调用）时**不做任何判断**，保持旧行为。
+    ``expected_files_n`` 的口径与面板确认框一致：``latest.files + 1``（manifest 自己）。
+    """
+    version = latest.get("version")
+    if expected_version is not None and version != expected_version:
+        raise mod_install.ModInstallError(
+            "stale_confirm",
+            f"版本已变化（确认时是 {expected_version}，现在是 {version}），请重新确认后再安装。",
+            details={"expected_version": expected_version, "current_version": version},
+        )
+    digest = latest.get("sha256")
+    if expected_sha256 is not None and str(expected_sha256).strip().lower() != str(digest).strip().lower():
+        raise mod_install.ModInstallError(
+            "stale_confirm",
+            f"下载包已变化（确认时 sha256 是 {expected_sha256}，现在是 {digest}），"
+            "版本已变化，请重新确认后再安装。",
+            details={"expected_sha256": expected_sha256, "current_sha256": digest},
+        )
+    listed = latest.get("files")
+    current_n = (int(listed) + 1) if isinstance(listed, int) and not isinstance(listed, bool) else None
+    if expected_files_n is not None and current_n is not None and current_n != expected_files_n:
+        raise mod_install.ModInstallError(
+            "stale_confirm",
+            f"写入文件数已变化（确认时是 {expected_files_n} 个，现在是 {current_n} 个），"
+            "版本已变化，请重新确认后再安装。",
+            details={"expected_files_n": expected_files_n, "current_files_n": current_n},
+        )
+
+
 @neko_plugin
 class NekoWotPlugin(NekoPluginBase):
     def __init__(self, ctx):
@@ -185,7 +268,7 @@ class NekoWotPlugin(NekoPluginBase):
         # 一上来就播报等于复述昨天的事——2026-10-28 实机踩到过。
         self._primed = False
         # ---- v2.58：面板状态 ----
-        # 急停**不落盘**（重启即恢复）：避免第二天莫名其妙哑着（任务书 见设计文档）。
+        # 急停**不落盘**（重启即恢复）：避免第二天莫名其妙哑着（面板急停规格）。
         self._paused = False
         # 决策环形缓冲（新→旧由面板负责排序，这里按发生顺序 append）。
         self._decisions: deque[dict[str, Any]] = deque(maxlen=RECENT_MAX)
@@ -198,6 +281,11 @@ class NekoWotPlugin(NekoPluginBase):
         self._last_read_at: float | None = None
         self._last_read_status: str | None = None
         self._last_read_detail: str = ""
+        # ---- 阶段 2：最近一次「检查更新」的结果（**只放内存**，不落盘、不缓存到下次启动）----
+        # ``probe_mod`` 的 ``latest`` / ``update_available`` 就从这里取；卸载成功会清掉
+        # （本地版本变了，旧结论不再成立）。``None`` = 还没查过（不是"没有新版"）。
+        self._mod_latest: dict[str, Any] | None = None
+        self._mod_checked_at: float | None = None
 
     @lifecycle(id="startup")
     async def startup(self, **_):
@@ -407,17 +495,51 @@ class NekoWotPlugin(NekoPluginBase):
     # 面板只做三件事：**按 schema 渲染**（schema 在 ``panel.py``，前端不写死表单）、
     # **走同一条写路径改配置**（``update_config``：白名单 + 落盘 + 就地热应用）、
     # **看状态**（连接 / 战斗 / 急停 / 试跑 / 最近说了什么、被什么挡了）。
-    # ⛔ 面板**不重建 Arbiter**：那会丢一局一次的配额、队列和账本（任务书 见设计文档）。
-    @ui.context(id="dashboard", title="World of Tanks Copilot")
+    # ⛔ 面板**不重建 Arbiter**：那会丢一局一次的配额、队列和账本（面板热更新约定）。
+    #
+    # v2.77：一页拆四页，**每页一个 context**（`plugin.toml` 的 `context = "..."` 必须
+    # 与这里的 `id` 逐字相等）。四个 provider 都是纯读：不落盘、不改行为、不联网。
+    # ⚠️ 别把 ``probe_mod`` 塞进 context：体检要读盘 + 核 manifest 哈希，而宿主在打开
+    # 插件详情页时会把每一页的 context 都拉一遍；体检仍然是用户点「重新检测」时调的
+    # 动作（``props.api.call("probe_mod", {})``）。
+    @ui.context(id="dashboard", title="总览")
     async def get_dashboard_ui_context(self) -> dict[str, Any]:
-        """面板首屏：settings / defaults / presets / schema / status 一次给齐。"""
+        """「总览」页：status + 配置快照（配置页那份数据在这里也带着，便于一眼对照）。"""
         settings = self._current_settings()
+        return {**self._config_payload(settings), "status": self._ui_status(settings)}
+
+    @ui.context(id="mod_install", title="mod 安装")
+    async def get_mod_install_ui_context(self) -> dict[str, Any]:
+        """「mod 安装」页：只给**配置里手填**的游戏目录（空串 = 走自动查找）。
+
+        体检结果不在这里：见本段顶部注释（读盘动作只由 ``probe_mod`` 触发）。
+        """
+        return {"game_dir": self._current_settings().wot_game_dir}
+
+    @ui.context(id="config_form", title="配置")
+    async def get_config_form_ui_context(self) -> dict[str, Any]:
+        """「配置」页：settings / defaults / presets / schema（与 ``get_config`` 同一份）。"""
+        return self._config_payload()
+
+    @ui.context(id="decision_log", title="日志")
+    async def get_decision_log_ui_context(self) -> dict[str, Any]:
+        """「日志」页：最近 12 条决策（新 → 旧）+ 最近一句。
+
+        两者都来自 :meth:`_ui_status` 的**展示副本**：``{MASTER_NAME}`` 已消毒、
+        ``reason`` 另带中文 ``reason_text``（见 ``panel.display_status``）。
+        ⛔ 播报原文仍留在编码环形缓冲里，不经过这条路径。
+        """
+        status = self._ui_status(self._current_settings())
+        return {"recent": status["recent"], "last_spoken": status["last_spoken"]}
+
+    def _config_payload(self, settings: Settings | None = None) -> dict[str, Any]:
+        """配置页 / 总览页 / ``get_config`` 动作共用的 payload（同一份数据，三条路）。"""
+        resolved = settings if settings is not None else self._current_settings()
         return {
-            "settings": settings_for_panel(settings),
+            "settings": settings_for_panel(resolved),
             "defaults": defaults_for_panel(),
             "presets": {name: dict(values) for name, values in PRESETS.items()},
             "schema": schema_payload(),
-            "status": self._ui_status(settings),
         }
 
     @ui.action(label="读取配置", icon="⚙️", group="config", order=10, refresh_context=False)
@@ -427,15 +549,7 @@ class NekoWotPlugin(NekoPluginBase):
         description="返回面板可写键的当前值、出厂默认值与 schema（不落盘、不改行为）。",
     )
     async def get_config_entry(self, **_):
-        settings = self._current_settings()
-        return Ok(
-            {
-                "settings": settings_for_panel(settings),
-                "defaults": defaults_for_panel(),
-                "presets": {name: dict(values) for name, values in PRESETS.items()},
-                "schema": schema_payload(),
-            }
-        )
+        return Ok(self._config_payload())
 
     @ui.action(
         label="保存设置",
@@ -463,7 +577,7 @@ class NekoWotPlugin(NekoPluginBase):
             self.logger.warning("neko_wot 配置写入失败：%s", exc)
             return Err(SdkError(f"配置写入失败：{exc}"))
         applied = self._apply_updates(updates)
-        # ``needs_restart`` 恒为空是**结论**不是占位：这 16 个键都能就地热生效
+        # ``needs_restart`` 恒为空是**结论**不是占位：白名单里的键都能就地热生效
         # （账本开关也是"挂上/摘掉"，见 ``_apply_updates``）。真有必须重启的键时
         # 这里必须如实列出来，不许假装生效。
         return Ok({"applied": applied, "needs_restart": []})
@@ -477,7 +591,7 @@ class NekoWotPlugin(NekoPluginBase):
     async def pause_speech_entry(self, **_):
         self._paused = True
         if self._arbiter is not None:
-            # 暂停期间攒下的积压**直接丢**（恢复后不回放，任务书 见设计文档）。用仲裁器自己的
+            # 暂停期间攒下的积压**直接丢**（恢复后不回放，面板急停规格）。用仲裁器自己的
             # 清队列口，额度和日志口径与换局/生死翻篇保持同一套。
             self._arbiter._clear_queue(reason="pause")
         self.logger.info("neko_wot 播报已急停（面板）")
@@ -509,7 +623,7 @@ class NekoWotPlugin(NekoPluginBase):
         if settings is None:
             return Err(SdkError("插件还没完成启动，暂时不能测试开口"))
         if settings.dry_run:
-            # 试跑模式下**不真出声**（任务书 见设计文档）：回一个明确的 skipped，让面板能提示。
+            # 试跑模式下**不真出声**（安全试跑规格）：回一个明确的 skipped，让面板能提示。
             self.logger.info("[dry-run] 面板测试开口被跳过（dry_run=true）")
             return Ok({"skipped": "dry_run"})
         level = LEVEL_WARNING
@@ -535,6 +649,351 @@ class NekoWotPlugin(NekoPluginBase):
             allow_when_paused=True,
         )
         return Ok({"spoken": TEST_SAY_TEXT})
+
+    # --------------------------------- 阶段 1：mod 安装体检（只读；不下载、不写游戏目录）
+    #
+    # 这两条动作只解决"装没装 / 装得对不对"，⚙️ 判据全在 ``mod_probe.py``（纯函数），
+    # 这里只做两件事：把当前配置递进去、把面板填的目录写进配置。
+    # ⛔ 不下载、不部署、不启动游戏、不开资源管理器（产品硬约束）。
+    @ui.action(label="检测 mod", icon="🧩", group="config", order=50, refresh_context=False)
+    @plugin_entry(
+        id="probe_mod",
+        name="检测游戏与 mod 安装状态",
+        description=(
+            "只读体检：按配置 > 启动器配置 > 注册表 > 盘符扫描 > 常见路径找游戏目录，读 version.xml、"
+            "数 res_mods/<版本>/scripts/client/gui/mods 里的 mod 文件并核对 manifest 哈希。"
+            "不写盘、不联网、不启动游戏；任何失败都降级成「没找到」。"
+        ),
+    )
+    async def probe_mod_entry(self, **_):
+        # refresh_context=False：体检不改变任何配置/状态，不必让宿主重拉整份 context。
+        # 阶段 2：在**原有**体检结果上追加 ``latest`` / ``update_available`` 两个键
+        # （只从内存里最近一次「检查更新」取，这条路上不联网）。
+        return Ok(self._with_mod_update(probe_action_payload(self._current_settings())))
+
+    @ui.action(label="填入游戏目录", icon="📁", group="config", order=51, refresh_context=True)
+    @plugin_entry(
+        id="set_game_dir",
+        name="记录游戏目录",
+        description=(
+            "把面板上填的游戏目录写进 [neko_wot] 的 wot_game_dir（空串 = 清掉、回到自动查找）。"
+            "保存前先转成绝对路径并校验它像不像《坦克世界》安装根（有 version.xml 或 res_mods）："
+            "不像就直接报错、**不写配置**。只写配置，不碰游戏目录本身；写完面板会重新体检。"
+        ),
+    )
+    async def set_game_dir_entry(self, **kwargs):
+        try:
+            game_dir = normalize_game_dir(kwargs.get("path"))
+        except PanelError as error:
+            return Err(SdkError(str(error)))
+        # 保存的是**绝对路径**（v2.80 复查）：相对路径在下次体检时依赖进程 CWD，
+        # 换个工作目录就变成"配置无效"。空串仍表示"清空、回到自动查找"。
+        if game_dir:
+            try:
+                game_dir = os.path.abspath(game_dir)
+            except (OSError, ValueError) as exc:  # 例如 CWD 已被删除，abspath 取不到基准
+                return Err(SdkError(f"游戏目录无法转成绝对路径：{exc}"))
+        # v2.79：**保存时就校验** —— 以前这里只 trim 不校验，``D:\W`` 这种明显不存在的
+        # 路径会被静默写进配置；下次体检再静默回退到自动查找，玩家看到的仍是绿色「已就位」，
+        # 一点异常提示都没有（2026-12-06 现场）。判据复用 ``mod_probe.validate_game_dir``，
+        # ⛔ 无效一律 ``Err`` + **一个字节都不写盘**；空串（清空）仍是合法操作。
+        valid, reason = validate_game_dir(game_dir)
+        if not valid:
+            self.logger.warning("neko_wot 拒绝保存游戏目录 %r：%s", game_dir, reason)
+            return Err(SdkError(reason))
+        try:
+            await self.config.update({SECTION: {"wot_game_dir": game_dir}})
+        except Exception as exc:  # noqa: BLE001 - 宿主写盘失败要如实回给面板
+            self.logger.warning("neko_wot 游戏目录写入失败：%s", exc)
+            return Err(SdkError(f"配置写入失败：{exc}"))
+        # 和 ``_apply_updates`` 同一条路：先在内存原始段上合并 → parse_settings → 替换。
+        # ⛔ 这里只影响"下次体检从哪找"，不影响正在跑的仲裁器（不需要重建）。
+        merged = dict(self._config_section)
+        merged["wot_game_dir"] = game_dir
+        self._settings = parse_settings(merged)
+        self._config_section = merged
+        self.logger.info("neko_wot 面板填入游戏目录：%r", game_dir)
+        return Ok({"wot_game_dir": game_dir, "valid": True})
+
+    # --------------------------------- 阶段 2：mod 一键安装 / 更新 / 卸载（0.1.1）
+    #
+    # 三条动作共用 ``mod_install.py`` 的纯函数（下载 → 校验 → 写入 / 删除）。白名单、
+    # 大小、sha256、路径闸、游戏进程闸、备份回滚全在那边；这里只做四件事：
+    # 收 ``confirm``、把当前配置递进去、把 ``ModInstallError`` 翻成面板读得懂的 ``Err``、
+    # 装/卸完**重新体检**并把结果一起回给面板（面板不用再猜状态）。
+    #
+    # ⛔ 安装 / 更新**每次都弹确认框**（面板侧），这里仍然强制 ``confirm=true``：
+    # 面板之外（手工调用、别的插件）没有明确同意就不许动游戏目录。
+    @ui.action(label="检查更新", icon="⬆️", group="config", order=52, refresh_context=False)
+    @plugin_entry(
+        id="check_mod_update",
+        name="检查 mod 更新",
+        description=(
+            "只读检查：读 Gitee / GitHub 的 latest.json，跟本地 mod_manifest.json 里的版本比，"
+            "返回 {local, remote, has_update, channel, target, files}。不下载、不写盘、不安装。"
+            "auto=true（面板打开时）且 mod_auto_check=false 时一个请求都不发，返回 skipped。"
+        ),
+        # 两个渠道各 30 秒 + 一次体检：宿主默认 10 秒会把"慢但正常"的检查掐死。
+        # 最坏路径见 ``mod_install.CHECK_BUDGET_S``（总 deadline 120 秒把两个渠道一起掐住），
+        # 这里给 150 秒，留出"deadline 到点 → 把 timeout 原话回给面板"的余量。
+        timeout=150.0,
+    )
+    async def check_mod_update_entry(self, **kwargs):
+        settings = self._current_settings()
+        auto = _flag_is_true(kwargs.get("auto"))
+        if auto and not settings.mod_auto_check:
+            # 「关掉自动检查」= **一个网络请求都不发**（不是"发了但不显示"）。
+            return Ok(
+                {
+                    "skipped": "auto_check_disabled",
+                    "auto_check": False,
+                    "channel": settings.mod_channel,
+                    "local": None,
+                    "remote": None,
+                    "has_update": False,
+                }
+            )
+        try:
+            # 网络 + 体检都是**同步阻塞**的：丢到线程里跑，别把宿主的事件循环按住
+            # （按住的话本插件的 4Hz 轮询和别的插件一起卡住）。
+            payload = await asyncio.to_thread(self._check_mod_update_work, settings)
+        except mod_install.ModInstallError as exc:
+            self.logger.warning("neko_wot 检查更新失败（channel=%s）：%s", settings.mod_channel, exc.message)
+            return Err(SdkError(exc.message, code=exc.reason, details=exc.details))
+        return Ok(payload)
+
+    def _check_mod_update_work(self, settings: Settings) -> dict[str, Any]:
+        """（**同步**，在线程里跑）体检 + 读 latest.json，返回面板要的那一份结论。"""
+        deadline = time.monotonic() + mod_install.CHECK_BUDGET_S
+        probe_payload = probe_action_payload(settings)
+        latest = mod_install.fetch_latest(settings.mod_channel, deadline=deadline)
+        self._mod_latest = dict(latest)
+        self._mod_checked_at = time.time()
+        local = probe_payload.get("installed_version")
+        local = local if isinstance(local, str) and local.strip() else None
+        # ``latest.json`` 的 ``files`` = manifest 列出的文件数（发布工具的口径，不含 manifest 自己）；
+        # 真正写进游戏目录的是它 **+ mod_manifest.json**，确认框要显示后一个数。
+        listed = latest.get("files")
+        write_files = (int(listed) + 1) if isinstance(listed, int) and not isinstance(listed, bool) else None
+        payload = {
+            "local": local,
+            "remote": latest["version"],
+            "has_update": mod_install.is_newer(latest["version"], local),
+            # ``channel`` = 配置里选的渠道码（auto/gitee/github）；
+            # ``source`` = **这次实际用上的**那个源（auto 时面板要显示"来源：Gitee"）。
+            "channel": settings.mod_channel,
+            "source": latest["channel"],
+            "target": probe_payload.get("mods_dir") or "",
+            "files": latest.get("files"),
+            "write_files": write_files,
+            "size": latest.get("size"),
+            "sha256": latest.get("sha256"),
+            "url": latest.get("url"),
+            "auto_check": settings.mod_auto_check,
+            "checked_at": self._mod_checked_at,
+        }
+        self.logger.info(
+            "neko_wot 检查更新：local=%s remote=%s has_update=%s channel=%s/%s",
+            local,
+            latest["version"],
+            payload["has_update"],
+            settings.mod_channel,
+            latest["channel"],
+        )
+        return payload
+
+    @ui.action(label="安装 mod", icon="⬇️", group="config", order=53, refresh_context=False)
+    @plugin_entry(
+        id="install_mod",
+        name="下载并安装 mod",
+        description=(
+            "下载发布包 → 校验 sha256 → 只把 mod_manifest.json 列出的文件（9 个 mod 文件 + LICENSE.txt，"
+            "白名单共 11 项）+ manifest 写进 <游戏根>/res_mods/<客户端版本>/scripts/client/gui/mods → 重新体检。"
+            "必须传 confirm=true（面板确认框）；面板还会带 expected_version / expected_sha256 / "
+            "expected_files_n，与执行时拿到的 latest.json 不一致就拒绝（stale_confirm）。"
+            "游戏在跑或**查不出游戏是否在跑**都直接拒绝；写前备份、失败回滚。"
+        ),
+        # 下载（单跳 30 秒）+ latest 两步 + 校验 + 写盘：总预算见 INSTALL_BUDGET_S（240 秒），
+        # 这里给 300 秒，保证 deadline 到点时还能把「超时」原话回给面板。
+        timeout=300.0,
+    )
+    async def install_mod_entry(self, **kwargs):
+        if not _flag_is_true(kwargs.get("confirm")):
+            return Err(SdkError("安装 mod 需要先确认（confirm=true）：面板上点「确认安装」再调用。"))
+        settings = self._current_settings()
+        try:
+            payload = await asyncio.to_thread(
+                self._install_mod_work,
+                settings,
+                expected_version=_expected_str(kwargs.get("expected_version")),
+                expected_sha256=_expected_str(kwargs.get("expected_sha256")),
+                expected_files_n=_expected_count(kwargs.get("expected_files_n")),
+            )
+        except mod_install.ModInstallError as exc:
+            self.logger.warning("neko_wot 安装 mod 失败：%s", exc.message)
+            return Err(SdkError(exc.message, code=exc.reason, details=exc.details))
+        except OSError as exc:  # 盘满 / 没权限 / 目录不可写
+            self.logger.warning("neko_wot 安装 mod 落盘失败：%s", exc)
+            return Err(SdkError(f"写文件失败（磁盘满 / 权限不足？）：{exc}", code="write_failed"))
+        return Ok(payload)
+
+    def _install_mod_work(
+        self,
+        settings: Settings,
+        *,
+        expected_version: str | None = None,
+        expected_sha256: str | None = None,
+        expected_files_n: int | None = None,
+    ) -> dict[str, Any]:
+        """（**同步**，在线程里跑）进程闸 → 体检 → 下载 → 校验 → 安装 → 重新体检。
+
+        ``deadline`` 是**整条链**的总时限（``INSTALL_BUDGET_S``）：latest 拉取、下载、每块读取
+        都查它；超时 → ``timeout``，``.part`` 会被清掉。
+        """
+        deadline = time.monotonic() + mod_install.INSTALL_BUDGET_S
+        # 先查一次进程：游戏在跑就**连下载都不做**（省流量，也避免下完才发现不能写）。
+        # ⚠️ fail-closed：查不出来（非 Windows / API 失败）同样拒绝，绝不写盘。
+        mod_install.check_game_gate(action="安装")
+        probe_payload = probe_action_payload(settings)
+        game_root = probe_payload.get("game_root")
+        client_version = probe_payload.get("client_version")
+        if not game_root or not client_version:
+            raise mod_install.ModInstallError(
+                "no_game",
+                "还没找到游戏目录或客户端版本，没法安装：先在「填入游戏目录」里把目录填对、"
+                "再点「重新检测」。",
+            )
+        latest = mod_install.fetch_latest(settings.mod_channel, deadline=deadline)
+        # 确认框那份 latest.json 已经过期（版本 / sha256 / 文件数变了）→ 拒绝，让玩家重看一遍。
+        _require_confirm_matches(
+            latest,
+            expected_version=expected_version,
+            expected_sha256=expected_sha256,
+            expected_files_n=expected_files_n,
+        )
+        # ``latest.files`` = manifest 列出的文件数（不含 manifest 自己）；真正写入的是它 +1。
+        listed = latest.get("files")
+        write_files = (int(listed) + 1) if isinstance(listed, int) and not isinstance(listed, bool) else None
+        zip_path = mod_install.download(
+            latest["url"],
+            self._mod_storage_dir("tmp"),
+            latest["sha256"],
+            latest["size"],
+            deadline=deadline,
+        )
+        # 发布包里的 manifest 必须与 latest.json 声明的一致（版本 + 写入文件数）。
+        result = mod_install.install(
+            zip_path,
+            game_root,
+            client_version,
+            self._mod_storage_dir("backup"),
+            expected_version=latest["version"],
+            expected_files_n=write_files,
+        )
+        self._mod_latest = dict(latest)
+        self._mod_checked_at = time.time()
+        fresh = self._with_mod_update(probe_action_payload(settings))
+        self.logger.info(
+            "neko_wot 已安装 mod v%s（channel=%s，写入 %d 个文件，备份 %s）",
+            result["version"],
+            latest["channel"],
+            result["written_n"],
+            result["backup_dir"] or "无（没有同名旧文件）",
+        )
+        return {
+            "installed": True,
+            "version": result["version"],
+            "channel": latest["channel"],
+            "source": latest["channel"],
+            "target": result["target"],
+            "files_n": result["written_n"],
+            "backed_up": list(result["backed_up"]),
+            "backup_dir": result["backup_dir"],
+            "probe": fresh,
+        }
+
+    @ui.action(label="卸载 mod", icon="🗑", tone="danger", group="config", order=54, refresh_context=False)
+    @plugin_entry(
+        id="uninstall_mod",
+        name="卸载 mod",
+        description=(
+            "只删 mod_manifest.json 列出的文件（且必须在 9 个 mod 文件 + LICENSE.txt 的白名单内）+ manifest 自己，"
+            "**不删目录**、不碰 res_mods 里别的东西；越界的名字跳过、绝不删。"
+            "必须传 confirm=true（面板确认框）；游戏在跑或**查不出游戏是否在跑**都直接拒绝；"
+            "读不到 manifest 就一个文件都不删。"
+        ),
+        # 纯本地删 11 个文件，没有网络：90 秒只是给慢磁盘 / 杀毒软件留的余量。
+        timeout=90.0,
+    )
+    async def uninstall_mod_entry(self, **kwargs):
+        if not _flag_is_true(kwargs.get("confirm")):
+            return Err(SdkError("卸载 mod 需要先确认（confirm=true）：面板上点「确认卸载」再调用。"))
+        settings = self._current_settings()
+        try:
+            payload = await asyncio.to_thread(self._uninstall_mod_work, settings)
+        except mod_install.ModInstallError as exc:
+            self.logger.warning("neko_wot 卸载 mod 失败：%s", exc.message)
+            return Err(SdkError(exc.message, code=exc.reason, details=exc.details))
+        except OSError as exc:
+            self.logger.warning("neko_wot 卸载 mod 落盘失败：%s", exc)
+            return Err(SdkError(f"删文件失败（文件被占用 / 权限不足？）：{exc}", code="write_failed"))
+        return Ok(payload)
+
+    def _uninstall_mod_work(self, settings: Settings) -> dict[str, Any]:
+        """（**同步**，在线程里跑）进程闸 → 体检 → 只删白名单内的文件。"""
+        # 与安装同一套 fail-closed 语义：查不出游戏是否在跑 → 拒绝（不删任何文件）。
+        mod_install.check_game_gate(action="卸载")
+        probe_payload = probe_action_payload(settings)
+        game_root = probe_payload.get("game_root")
+        client_version = probe_payload.get("client_version")
+        if not game_root or not client_version:
+            raise mod_install.ModInstallError(
+                "no_game",
+                "还没找到游戏目录或客户端版本，没法卸载：先在「填入游戏目录」里把目录填对。",
+            )
+        result = mod_install.uninstall(game_root, client_version)
+        # 本地版本变了：上一次「检查更新」的结论不再成立，清掉（下次打开面板会重新查）。
+        self._mod_latest = None
+        self._mod_checked_at = None
+        fresh = self._with_mod_update(probe_action_payload(settings))
+        self.logger.info("neko_wot 已卸载 mod：删了 %d 个文件（目录保留）", len(result["removed"]))
+        return {
+            "uninstalled": True,
+            "target": result["target"],
+            "version": result.get("version"),
+            "removed": list(result["removed"]),
+            "missing": list(result["missing"]),
+            "notes": list(result["notes"]),
+            "probe": fresh,
+        }
+
+    def _with_mod_update(self, payload: Mapping[str, Any]) -> dict[str, Any]:
+        """``probe_mod`` 的返回体加两个**新**键：``latest`` 与 ``update_available``。
+
+        * ``latest``：最近一次「检查更新」的结果（``None`` = 这次启动还没查过，
+          **不是**"没有新版"）；只从内存里的 ``self._mod_latest`` 取，不在这条路上联网；
+        * ``update_available``：远端版本是否比**本地 manifest 版本**新；没查过 → ``False``。
+
+        ⛔ 已有键一个都不动（``status`` / ``files`` / ``manifest`` / ``notes`` … 语义不变），
+        只是多两个键 —— 老面板不认识它们也不会坏。
+        """
+        result = dict(payload)
+        latest = self._mod_latest
+        result["latest"] = dict(latest) if isinstance(latest, Mapping) else None
+        result["update_available"] = bool(
+            isinstance(latest, Mapping)
+            and mod_install.is_newer(latest.get("version"), result.get("installed_version"))
+        )
+        return result
+
+    def _mod_storage_dir(self, *parts: str) -> Path:
+        """插件数据目录下的 mod 工作区：``data/mod/tmp``（下载）/ ``data/mod/backup``（备份）。
+
+        ⛔ **不写游戏目录**：下载包与备份都留在插件自己的数据目录里（``self.data_path``）；
+        只有 ``mod_install.install()`` 会把 manifest 列出的文件写进 res_mods。
+        """
+        base = Path(self.data_path("mod"))
+        return base.joinpath(*parts) if parts else base
 
     # ---------------------------------------------------------------- 面板内部
     def _current_settings(self) -> Settings:
@@ -576,8 +1035,9 @@ class NekoWotPlugin(NekoPluginBase):
         if arbiter is not None:
             for key in updates:
                 value = getattr(settings, key)
-                if key == "dry_run":
-                    # 插件层读 ``self._settings.dry_run``（``_speak``），仲裁器没有这个属性。
+                if key in {"dry_run", "auto_scan"}:
+                    # 插件层自己读 ``self._settings``：``dry_run`` 给 ``_speak``，
+                    # ``auto_scan`` 给下一次 ``probe_mod``；仲裁器上没有这两个属性。
                     continue
                 if key == "history_enabled":
                     self._apply_history_flag(arbiter, bool(value))
@@ -596,6 +1056,8 @@ class NekoWotPlugin(NekoPluginBase):
                 )
         if "dry_run" in updates:
             applied["dry_run"] = settings.dry_run
+        if "auto_scan" in updates:
+            applied["auto_scan"] = settings.auto_scan
         self._settings = settings
         self._config_section = merged
         self.logger.info("neko_wot 面板热更新：%s", applied)
@@ -625,7 +1087,7 @@ class NekoWotPlugin(NekoPluginBase):
             self._last_read_detail or None if status in _READ_ERROR_STATUSES else None
         )
         recent = list(self._decisions)[-RECENT_FOR_PANEL:]
-        recent.reverse()  # 任务书：新 → 旧
+        recent.reverse()  # 面板约定：新 → 旧
         # v2.59：**只在这里**把状态收成面板展示副本（``{MASTER_NAME}`` 消毒 + 原因中文化）。
         # ⛔ ``self._decisions`` / ``self._last_spoken`` 里仍是原文：播报走 ``_push_voice``，
         # 占位符必须留给宿主在注入边界展开（见 ``panel.display_text`` 顶部规矩 2）。
@@ -936,7 +1398,7 @@ def _cue_level(level: str | None) -> str:
 def speech_ttl_for(settings: Settings, level: str, event_id: str | None) -> float:
     """这句话该带多长的时效（秒，``float`` 且 > 0）—— ``metadata.expires_in_s`` 的唯一来源。
 
-    取值顺序（v2.28 任务书定死）：
+    取值顺序（v2.28 产品口径定死）：
 
     1. ``battle_end`` → ``speech_ttl_battle_end``（结算复盘是长句，TTS 要念很久）；
     2. ``battle_start`` → ``speech_ttl_battle_start``（开场白晚了就不像开场）；

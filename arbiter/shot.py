@@ -82,14 +82,14 @@ class ClipBurstWindow:
 
     ⛔ **v2.44 没有跟着放宽这一条**：现在的开火序列（``FireSequence``）按本车算
     :func:`clip_cap_eff`，本类仍用绝对 ``clip_burst_max_s``（10.0）。它只在"老 mod /
-    数据端没发 ``you_fired``"时才走；2026-11-10 用户拍板的"老路径口径维持原样"
-    同样适用于上限 —— 一处放宽、一处不放宽会变成两个真相。**要改先问用户。**
+    数据端没发 ``you_fired``"时才走；2026-11-10 作者拍板的"老路径口径维持原样"
+    同样适用于上限 —— 一处放宽、一处不放宽会变成两个真相。**要改先问作者。**
 
     ⛔ **老 mod 回退路径，余量故意不分档**：本类只用 ``margin_s``（``clip_burst_margin_s``，
     默认 0.6），**不接** :func:`fire_margin_for`。它只在"老 mod / 数据端没发
     ``you_fired``"时才走；当前机上 mod 早已 v1.55，几乎不会触发。单独给它分档 =
     多一处要同步维护的余量口径，收益极小、反而容易和 ``FireSequence`` 的分档打架。
-    2026-11-10 用户拍板：**维持 0.6**。**要改先问用户，别顺手统一。**
+    2026-11-10 作者拍板：**维持 0.6**。**要改先问作者，别顺手统一。**
     """
 
     __slots__ = ("params", "started_at", "last_shot_at", "groups", "soft_cap_s", "deadline")
@@ -132,7 +132,7 @@ class ClipBurstWindow:
 class FireSequence:
     """v2.36：一次「开火序列」＝ 一串 ``you_fired``（一梭）。
 
-    骨架是**开火事实**，命中只是三层计数里的两层（BURST_SPEECH.md 见设计文档）：
+    骨架是**开火事实**，命中只是三层计数里的两层（BURST_SPEECH.md #3）：
 
     * ``fired`` —— 这一梭开了几发（``you_fired`` 的条数，与中没中无关）；
     * ``hits``  —— **内部判据**：命中但没穿（``you_shot`` 的 ``dmg == 0``）；
@@ -148,11 +148,11 @@ class FireSequence:
     （:attr:`hits` / :attr:`pens`）与所有判据一个字节都不动。
 
     ⚠️ v2.45：**出口 payload 的 ``hit`` 是"命中总数（含穿透）"= ``hits + pens``**，
-    与上面这个内部字段不是同一个口径（用户 2026-11-15 21:3x：「计数口径必须改」）。
+    与上面这个内部字段不是同一个口径（作者 2026-11-15 21:3x：「计数口径必须改」）。
     内部判据（打空闸 A 的 ``hits + pens >= fired``、逐发归属）一律仍用裸计数，
     ⛔ 不因为播报口径改了就去动它们；"命中未穿"在播报层是派生值 ``hit − pen``。
 
-    窗口（见设计文档 的 P2 / P3，⛔ 口径不许自行更改）::
+    窗口（#2 的 P2 / P3，⛔ 口径不许自行更改）::
 
         deadline = min(首发 + 短装填 × (容量 − 1) + clip_margin,
                        上一发 + max(短装填 + 分档余量, K×aim + 抖动余量),
@@ -170,7 +170,7 @@ class FireSequence:
     整个不参与，逐字节退回 v2.38 公式。另有两道**物理闸**（打空 / 没补完）在
     ``Arbiter._fire_sequence_deadline`` 里叠到收口判定上（不写进本类的 ``deadline``）。
 
-    命中归属：每一发占据 ``[本发, 下一发)`` 的时间窗，落在这个窗里的命中记到
+    命中归属（#3）：每一发占据 ``[本发, 下一发)`` 的时间窗，落在这个窗里的命中记到
     **那一发**头上 —— 用 ``now - FIRE_FLIGHT_OFFSET_S`` 把飞行时间折回去，于是"中"和
     "穿"天然对齐到同一发，不用猜。偏移目前借的是 :data:`FIRE_FLIGHT_OFFSET_S`（TODO）。
 
@@ -351,7 +351,7 @@ class FireSequence:
         于是恒 1~2 条，而同一窗口里 ``clip_now`` 从 64 掉到 3 —— 旧口径下出口
         ``fired=1 / hit=25``，被 ``bad_count_invariant``（``hit > fired``）整梭丢掉。
 
-        规则（任务书原文）::
+        规则（规格原文）::
 
             fired = max(you_fired 条数, clip 单调递减段内的累计差值)
 
@@ -392,7 +392,7 @@ class FireSequence:
         if ref is None:
             self.clip_ref = clip_now
             return
-        # ---- v2.64：退弹清零防护（补 见设计文档 已知残余）----
+        # ---- v2.64：退弹清零防护（补 #29.7 已知残余）----
         # 现场风险：读法若是"clip 先掉到 0、下一帧才变 shell"，v2.48 那条"同帧换弹种"的闸
         # 拦不住 → 掉到 0 的那段会被算成发数（`fired` 虚高、整梭话术数字错）。
         # 判据（全满足才拦）：`clip_now == 0` 且本梭至今**没有一条 you_fired**（`fired == 0`）
@@ -427,7 +427,7 @@ class FireSequence:
         return max(self.fired, self.clip_fired)
 
     def attribute(self, now: float) -> int:
-        """命中时刻 → 该记到**第几发**头上（见设计文档 的时间窗）。"""
+        """命中时刻 → 该记到**第几发**头上（#3 的时间窗）。"""
         moment = now - FIRE_FLIGHT_OFFSET_S
         index = 0
         for position, fired_at in enumerate(self.fired_at):
@@ -483,7 +483,7 @@ def _you_shot_result_fields(payload: object) -> tuple[int | None, int | None]:
     与 :func:`_you_shot_fields` 的唯一区别就是 ``0`` 的语义：v2.33 把 ``dmg=0`` 当
     "脏值/没打穿"直接丢，v2.36 在**开火序列引擎**里把它读成"中"（三层计数里的中层）。
 
-    ⚠️ TODO(BURST_SPEECH.md 见设计文档)：跳弹到底响哪个回调（``onVehicleHit`` 带 0 伤害 /
+    ⚠️ TODO(BURST_SPEECH.md #9.1)：跳弹到底响哪个回调（``onVehicleHit`` 带 0 伤害 /
     ``showDamageFromShot`` / 其它）**还没取证** —— 这里按"带 0 伤害"读，等 v1.54 的
     探针数据回来再改这一行；读不到就只影响"中"这一层，发/穿两层不受影响。
 
@@ -522,7 +522,7 @@ def _you_shot_gun(payload: object) -> int | None:
 def _you_shot_arc(payload: object) -> bool:
     """v2.74：``you_shot.payload.arc`` → 这一发是不是**火炮弹道**（``bool``，mod 给）。
 
-    读端义务（任务书 J-插件 §规则 1，⛔ 不猜）：
+    读端义务（规格 J-插件 #规则 1，⛔ 不猜）：
       * **只认字面量 ``True``**：``False`` / **缺键** / ``1`` / ``"true"`` / 其它脏值
         一律 ``False`` —— 缺省视为 ``false``，弹夹车 / 普通车的行为一个字节都不变；
       * 只有 ``arc == True`` 时，``no_fire_seq``（命中回来时开火序列已关）才允许
@@ -540,7 +540,7 @@ def _you_shot_alpha(payload: object) -> float | None:
     """v2.73：``you_shot.payload.alpha`` → 正有限 float；其余一律 ``None``（**跳过比例门槛**）。
 
     ``alpha`` 是 mod 给的"这一发/这一梭的基准伤害"（``you_shot.payload.alpha``）。
-    读端义务（任务书 v2.73 §规则 2，⛔ 不猜、不拿默认值顶替）：
+    读端义务（规格 v2.73 #规则 2，⛔ 不猜、不拿默认值顶替）：
       * ``None`` / **缺键** / ``0`` / 负数 / bool / 字符串 / NaN / Inf → ``None``；
         ——None 不是"伤害太小"，而是"这车没有基准"（动态伤害车、自行火炮、查不到表的车），
         调用方据此**不做**比例门槛；
@@ -722,7 +722,7 @@ def _absorb_shot_results(self, fresh: list[dict[str, Any]], now: float) -> list[
 
     与 v2.33 的区别：这里**不**开窗口、**不**按 victim 分梭 —— 骨架已经由
     ``you_fired`` 定好了。``dmg == 0`` 是"命中但没穿"（中），``dmg > 0`` 是"穿"。
-    ⚠️ ``dmg == 0`` 的口径等 v1.54 的跳弹探针取证（BURST_SPEECH.md 见设计文档 / 见设计文档）：
+    ⚠️ ``dmg == 0`` 的口径等 v1.54 的跳弹探针取证（BURST_SPEECH.md #3 / #9.1）：
     现在按"onVehicleHit 带 0 伤害 = 未击穿"读，取证后可能要改这一行。
     """
     kept: list[dict[str, Any]] = []
@@ -741,7 +741,7 @@ def _absorb_shot_results(self, fresh: list[dict[str, Any]], now: float) -> list[
             # ---- v2.74：火炮弹道（arc == true）的 no_fire_seq 不再丢弃 ----
             # 真机 T92 HMC（2026-11-28 17:15–17:22）：火炮弹道飞行时间远超射击序列
             # 窗口（short 2.5s / cap 10s），命中回来时序列已关 → 整局命中一句都没播。
-            # 任务书 J-插件 §规则 2/3：**只对火炮放开**，按**单发命中**渲染（沿用
+            # 规格 J-插件 #规则 2/3：**只对火炮放开**，按**单发命中**渲染（沿用
             # ``you_shot`` 单发档话术）；``arc != true``（含缺键）走下面原路径，
             # 弹夹车 / 普通车行为一个字节不变。
             if _you_shot_arc(event.get("payload")):
@@ -817,7 +817,7 @@ def _absorb_fired(
 ) -> list[dict[str, Any]]:
     """把本帧的 ``you_fired`` 收进 :class:`FireSequence`，并从候选里**摘掉**。
 
-    一梭 = 一串 ``you_fired``（BURST_SPEECH.md 见设计文档：爆发骨架是"开火事实"，不是
+    一梭 = 一串 ``you_fired``（BURST_SPEECH.md #0：爆发骨架是"开火事实"，不是
     "命中结果"）。返回"剩下的候选"（除了 ``you_fired`` 全部原样保留、顺序不变）——
     原始事件**绝不**直接渲染，出口只有序列收口时合成的那一条。
 
@@ -1076,7 +1076,7 @@ def _fire_sequence_deadline(self, sequence: FireSequence, now: float, gun: GunSt
             sequence.close_reason_hint = "empty"
         return sequence.empty_seen_at + EMPTY_GRACE_S
     clip_eta = gun.clip_eta
-    # 见设计文档 只对**非自动装填机**生效：auto-loader 可以在补弹途中继续开火，
+    # #15 只对**非自动装填机**生效：auto-loader 可以在补弹途中继续开火，
     # "子弹没进膛就打不出下一发"对它不成立，按旧口径（纯时间）走。
     if not gun.autoreloader and clip_eta is not None and clip_eta > CLIP_PENDING_EPS_S:
         floor = now + clip_eta + sequence.margin_s

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v2.73：``you_shot`` 降频（同类冷却 **20 s** + 比例门槛 ``0.3 × alpha``）。
 
-任务书 G-插件（2026-11-28，毛线线团派单）。**现场**：黑岩局 6 分 47 秒说了 **21 段**
+规格 G-插件（2026-11-28，毛线线团派单）。**现场**：黑岩局 6 分 47 秒说了 **21 段**
 （``you_shot`` 每梭一句）→ 用户拍板：**降频，照旧出声**（⛔ 不走气泡通道、⛔ 不做累计播报）。
 
 规则（本文件逐条落用例）：
@@ -202,7 +202,7 @@ def test_a_second_burst_within_twenty_seconds_is_dropped():
 def test_b_tiny_pen_is_blocked_by_the_alpha_ratio():
     """``dmg=2 / alpha=550`` → 门槛 165，2 < 165 → **不播**，留可对账的 ``alpha_ratio``。
 
-    任务书 §规则 2 的实例；日志里 ``0.3*550=165`` 与判定用**同一个** threshold。
+    规格 §规则 2 的实例；日志里 ``0.3*550=165`` 与判定用**同一个** threshold。
     """
     d = _Drive(SOLO)
     assert _solo_volley(d, 0.0, 2, alpha=550) is None
@@ -237,7 +237,7 @@ def test_d_missing_or_dirty_alpha_skips_the_ratio_gate_only():
     """``alpha`` 为 None/缺键/0/负数/字符串/布尔/NaN → **不做比例门槛**（照说）。
 
     动态伤害车、自行火炮、查不到表的车都由 mod 给 None ——"不知道基准"不等于
-    "伤害太小"，⛔ 不许拿默认值顶替。但 **20 秒同类冷却照旧生效**（任务书 §规则 2 末句）。
+    "伤害太小"，⛔ 不许拿默认值顶替。但 **20 秒同类冷却照旧生效**（规格 §规则 2 末句）。
     """
     for alpha in (None, 0, -5, "550", True, math.nan, math.inf):
         d = _Drive(SOLO)
@@ -258,7 +258,7 @@ def test_d_missing_or_dirty_alpha_skips_the_ratio_gate_only():
 def test_e_non_pen_and_pen_share_the_same_cooldown():
     """未击穿与击穿**共用**一条 20 秒冷却（两个方向都验）；未穿不吃比例门槛。
 
-    任务书 §规则 3：``dmg == 0`` /「没打穿他」并入同一档，不单独开档。
+    规格 §规则 3：``dmg == 0`` /「没打穿他」并入同一档，不单独开档。
     """
     # ① 未穿先说 → 10 秒后的击穿被同一条冷却挡
     first = _Drive(SOLO)
@@ -285,7 +285,7 @@ def test_e_non_pen_and_pen_share_the_same_cooldown():
 
 # ============================================================ f) 7 个豁免事件
 def test_f_the_seven_exempt_events_still_speak():
-    """``you_shot`` 正在 20 秒冷却里时，7 个豁免事件**照常出声**（任务书 §规则 4）。
+    """``you_shot`` 正在 20 秒冷却里时，7 个豁免事件**照常出声**（规格 §规则 4）。
 
     每个事件在**各自的一局**里验：先让 ``you_shot`` 说一句（进入冷却），再喂豁免事件。
     ⛔ 本单只加 ``you_shot`` 的闸，豁免清单一字节都不能被牵连 —— 这条用例就是那个承诺。

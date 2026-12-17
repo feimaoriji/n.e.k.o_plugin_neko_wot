@@ -1,6 +1,6 @@
 """v2.68：击杀提 critical + 免窗、mech_boost 拆 same_state、三态 siege 话术、burst 参数表。
 
-覆盖任务书 ① ② ③ ⑫ ⑬（⑧ 的三种 siege_kind 也在这里先落，v2.69 再补边界）。
+覆盖规格 ① ② ③ ⑫ ⑬（⑧ 的三种 siege_kind 也在这里先落，v2.69 再补边界）。
 """
 
 from __future__ import annotations

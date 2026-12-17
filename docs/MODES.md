@@ -141,7 +141,7 @@ else:                                  # ③
 
 | 名称 | 判据字段 | 该机制独有事件 | 已知坑 |
 |---|---|---|---|
-| **攻城 / 液压 `siege`** | `me.siege.state`（`SIEGE_STATE_NORMAL` 0 / `ENTERING` 1 / `ACTIVE` 2 / `LEAVING` 3）、`me.siege.capable`、`me.siege.switch_left`；`mode_switched.mech == "siege"` | `mode_switched`（**只报人工切换**） | ① 自动液压（<0.3s）写端已过滤；② 死后状态归零曾误报“切回普通了”（见 见设计文档 第 3 条）；③ `switch_left` 只信客户端回调 `updateSiegeStateStatus` 第三个参数，`getSiegeSwitchTimeLeft()` 恒 0.0；④ **不要把它当对局模式**：`mode_kind` 仍是 standard/frontline/… |
+| **攻城 / 液压 `siege`** | `me.siege.state`（`SIEGE_STATE_NORMAL` 0 / `ENTERING` 1 / `ACTIVE` 2 / `LEAVING` 3）、`me.siege.capable`、`me.siege.switch_left`；`mode_switched.mech == "siege"` | `mode_switched`（**只报人工切换**） | ① 自动液压（<0.3s）写端已过滤；② 死后状态归零曾误报“切回普通了”（见 §7 第 3 条）；③ `switch_left` 只信客户端回调 `updateSiegeStateStatus` 第三个参数，`getSiegeSwitchTimeLeft()` 恒 0.0；④ **不要把它当对局模式**：`mode_kind` 仍是 standard/frontline/… |
 | **双管 `twinGun` / `dualGun`** | `me.dual_shot`（可选键）、`descr.type.tags`、`mode_switched.mech` | `mode_switched`（六值之一） | ① 协议没有 `canMakeDualShot` 的可靠读法，⛔ 话术不许说“齐射”；② `twin_gun` 静态 key 在 `me.mech` 里只用于开场；③ `mode_switched` 的 `mech` 是客户端声明，不按车名猜 |
 | **机关炮 `autocannon`** | `descr.type.tags` 含 `autocannon`；`mode_switched.mech == "autocannon"` | `mode_switched` | 与普通车共用 `mode_switched` 冷却；不是所有机关炮车都会切模式 |
 | **火箭 `rocket`** | tags 含 rocket 或机制组件 `rocketAcceleration`；`mode_switched.mech == "rocket"` | `mode_switched` | 同上；组件读不到就 `unknown`，不许猜 |
@@ -247,7 +247,7 @@ else:                                  # ③
 ## 5. 各模式 × 事件生效矩阵
 
 > 图例：`✓` = 代码路径成立且已有真局/回放证据；`?` = 代码允许但**未观测**；`—` = 结构上不会发生 / 被显式闸掉；`⛔` = 协议明确禁止。
-> “回放”列只回答“这个事件在回放里会不会出现”，不回答“回放结果可不可信”（后者见 见设计文档）。
+> “回放”列只回答“这个事件在回放里会不会出现”，不回答“回放结果可不可信”（后者见 §6）。
 > `mode_kind` 的 `unknown` 列只影响人数/次数类断言；普通车辆事件与 `standard` 同路径。
 
 ### 5.1 mod 事件
@@ -438,12 +438,12 @@ $miss
 
 1. **`README.md` §「时间告急提醒」与 §「M3 前线 / 整局倒计时」**：原写“`mode == "battle"` 且 `arena.period == 2`”。代码 `_is_battle_period` 用 `ARENA_PERIOD_BATTLE_MIN <= period < ARENA_PERIOD_SETTLE`（3~4）。**代码为准**；**2026-11-09 已修**：README 两处（`time_low` 判据行、两链共用的相位闸行）都改成 `3 <= arena.period < 4`。
 2. **`CHANGELOG_DETAIL.md` 版本记录**：表里直接跳到 v2.33，缺 **v2.30 / v2.31 / v2.32** 三行（也仍缺 v2.14~v2.18）。不是行为冲突，是台账缺口；`MAINLINE.md` 主线 C 仍挂着。（这张表拆分前在 `README.md`。）
-3. **`MAINLINE.md` 见设计文档 旧 bullet**：“`you_killed` … `period >= 3` 时一条都不许发（结算期闸）”。按订正语义 `period=3` 是**战斗**，这句话会把整局击杀全吞掉；代码 v1.42 起已改成 `_battle_open` + `mode ∈ (battle, dead)`。本轮已改写该 bullet 并指向本页。
-4. **`DATA_PROTOCOL.md` 见设计文档 事件表 `you_killed` 行**：仍写“且 `period < 3`（战斗期；结算期才冒出来的增量不播报）”。同文件的 v1.42 变更记录已说“去掉 period 判据”，代码也确实去掉了。**代码为准**；事件表这一行是旧文。
-5. **`DATA_PROTOCOL.md` 见设计文档**：保留“`3` 才是结束”的 v1.2 旧结论与“BR/活动模式局内就会跳 3”的旧论证。订正后 `3 = 战斗`，这段的**结论**（⛔ 不许用 `period` 推 `battle_end`）仍成立，但**论据**已过期；读的时候别把“3=结束”再抄走。
+3. **`MAINLINE.md` §5 旧 bullet**：“`you_killed` … `period >= 3` 时一条都不许发（结算期闸）”。按订正语义 `period=3` 是**战斗**，这句话会把整局击杀全吞掉；代码 v1.42 起已改成 `_battle_open` + `mode ∈ (battle, dead)`。本轮已改写该 bullet 并指向本页。
+4. **`DATA_PROTOCOL.md` §5 事件表 `you_killed` 行**：仍写“且 `period < 3`（战斗期；结算期才冒出来的增量不播报）”。同文件的 v1.42 变更记录已说“去掉 period 判据”，代码也确实去掉了。**代码为准**；事件表这一行是旧文。
+5. **`DATA_PROTOCOL.md` §2.1**：保留“`3` 才是结束”的 v1.2 旧结论与“BR/活动模式局内就会跳 3”的旧论证。订正后 `3 = 战斗`，这段的**结论**（⛔ 不许用 `period` 推 `battle_end`）仍成立，但**论据**已过期；读的时候别把“3=结束”再抄走。
 6. **`state_reader.py` 的 `Frame` 注释**：写“`arena.period == 2` 才算‘战斗阶段’”。这是代码注释，不是行为；真正的闸在 `arbiter._is_battle_period`。本轮不动代码，仅记录。
-7. **`docs/COMPANION_ROADMAP.md` 见设计文档 M3 行**：写“🟡 v1.40 在做”；实际 v2.23 已实现（仍缺真局采样）。本轮已刷新状态标记。
-8. **`docs/MAINLINE.md` 见设计文档 / 表头**：还停在“插件 v2.16 / v2.18”，与工作区 v2.32/v2.33 不符。本轮已刷新。
+7. **`docs/COMPANION_ROADMAP.md` §4 M3 行**：写“🟡 v1.40 在做”；实际 v2.23 已实现（仍缺真局采样）。本轮已刷新状态标记。
+8. **`docs/MAINLINE.md` §0 / 表头**：还停在“插件 v2.16 / v2.18”，与工作区 v2.32/v2.33 不符。本轮已刷新。
 9. **`README.md` v2.33 行 vs 工作区**：README 已写 v2.33，但 `git log` 里没有 v2.33 提交（`git status` 显示 `arbiter.py` / `phrases.py` / `data/phrases.json` / 测试等均未提交）。文档跑在代码前面；**以工作区代码为准，提交状态见 `git status`**。
 
 ---

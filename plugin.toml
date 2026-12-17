@@ -1,10 +1,10 @@
 [plugin]
 id = "neko_wot"
 name = "坦克世界副驾驶"
-description = "把《坦克世界》里你自己屏幕上本来就看得见的事实，说成一句中文陪伴话术：这一发穿没穿、整梭打了几中几穿、还剩几发、装填还有多久、队友少没少、这局结算赚没赚。只读本机一个遥测 JSON 文件，不读写游戏进程内存、不注入、不做画面叠加，也不提供任何敌方位置、距离、装填或“该打谁”的战术信息。"
-short_description = "坦克世界中文陪伴副驾驶：只读本机遥测，实时播报击穿/伤害/协助/阻挡/眩晕与机制状态，战后报结算。"
+description = "把《坦克世界》里你自己屏幕上本来就看得见的事实，说成一句中文陪伴话术：这一发穿没穿、整梭打了几中几穿、还剩几发、装填还有多久、队友少没少、这局结算赚没赚。读本机遥测文件（state.json）做战斗播报；可选联网检查 / 一键安装 mod（`mod_auto_check = false` 后打开面板一个请求都不发）；写本机战绩账本 neko_battles.jsonl，以及游戏 res_mods/<版本>/scripts/client/gui/mods 下的 9 个 mod 文件 + LICENSE.txt + mod_manifest.json（共 11 项，写前备份、失败回滚、不删目录）。不读写游戏进程内存、不注入、不做画面叠加，也不提供任何敌方位置、距离、装填或“该打谁”的战术信息。"
+short_description = "坦克世界中文陪伴副驾驶：读本机遥测做战斗播报，可选联网检查 / 安装 mod（可在设置关闭），写战绩账本与游戏 res_mods 下 9 个 mod 文件 + LICENSE.txt + manifest。"
 keywords = ["world of tanks", "坦克世界", "坦克", "wot", "copilot", "副驾驶", "陪伴", "播报", "遥测", "assist", "fuze", "ir search", "replay"]
-version = "0.1.0"
+version = "0.1.1"
 type = "plugin"
 entry = "plugin.plugins.neko_wot:NekoWotPlugin"
 
@@ -17,14 +17,41 @@ supported = ">=0.1.0,<0.3.0"
 
 # v2.58：N.E.K.O 面板（Hosted UI）。面板只按 Python 给的 schema 渲染，
 # 可写键白名单在 panel.py；`config:write` 是 `update_config` 动作要用的。
+#
+# v2.77：一页拆成四页（宿主按声明顺序渲染成子标签页，第一项是默认页）。
+# ⚠️ 四个 `context` 必须与 `__init__.py` 的 `@ui.context(id=...)` 一一对应，
+# 否则宿主只在 `plugin.ui.<kind>.<id>.context` 上给一条 `ui_context_failed` 告警、
+# 该页拿到空 state（`tests/test_panel_pages_v277.py` 会拦住这种漂移）。
+# ⚠️ 面板权限沿用 v2.58 的同一份（不新增、不删减）；action id 一个都没改名。
 [plugin.ui]
 enabled = true
 
 [[plugin.ui.panel]]
 id = "main"
-title = "World of Tanks Copilot"
-entry = "ui/panel.tsx"
+title = "总览"
+entry = "ui/overview.tsx"
 context = "dashboard"
+permissions = ["state:read", "config:read", "config:write", "action:call"]
+
+[[plugin.ui.panel]]
+id = "mod"
+title = "mod 安装"
+entry = "ui/mod_panel.tsx"
+context = "mod_install"
+permissions = ["state:read", "config:read", "config:write", "action:call"]
+
+[[plugin.ui.panel]]
+id = "config"
+title = "配置"
+entry = "ui/config_panel.tsx"
+context = "config_form"
+permissions = ["state:read", "config:read", "config:write", "action:call"]
+
+[[plugin.ui.panel]]
+id = "logs"
+title = "日志"
+entry = "ui/logs_panel.tsx"
+context = "decision_log"
 permissions = ["state:read", "config:read", "config:write", "action:call"]
 
 # Permissions this plugin needs from the user (see docs/plugins/plugin-toml.md).
@@ -36,7 +63,15 @@ reason = { zh-CN = "把战斗中的播报和战后小结说给你听。", zh-TW 
 reason = { zh-CN = "读取系统环境变量，定位游戏目录和本机数据目录。", zh-TW = "讀取系統環境變數，定位遊戲目錄和本機資料目錄。", en = "Read system environment variables to locate the game folder and this computer's data folder.", ja = "システム環境変数を読み取り、ゲームと本機データのフォルダーを特定します。", ko = "시스템 환경 변수를 읽어 게임 폴더와 이 컴퓨터의 데이터 폴더를 찾습니다.", ru = "Читать системные переменные окружения, чтобы найти папку игры и папку данных на этом компьютере.", es = "Leer variables de entorno del sistema para localizar la carpeta del juego y la de datos de este equipo.", pt = "Ler variáveis de ambiente do sistema para localizar a pasta do jogo e a pasta de dados deste computador." }
 
 [permissions.require."system.fs:read"]
-reason = { zh-CN = "读取游戏写出的遥测文件 state.json 和车辆参数表。", zh-TW = "讀取遊戲寫出的遙測檔 state.json 和車輛參數表。", en = "Read the telemetry file state.json written by the game and the vehicle data tables.", ja = "ゲームが書き出すテレメトリーファイル state.json と車両パラメーター表を読み取ります。", ko = "게임이 기록하는 원격 측정 파일 state.json 과 차량 매개변수 표를 읽습니다.", ru = "Читать файл телеметрии state.json, который пишет игра, и таблицы параметров техники.", es = "Leer el archivo de telemetría state.json que escribe el juego y las tablas de parámetros de vehículos.", pt = "Ler o arquivo de telemetria state.json gravado pelo jogo e as tabelas de parâmetros dos veículos." }
+reason = { zh-CN = "读取游戏目录里的 version.xml 和 mod 文件（体检 / 安装前核对），以及游戏写出的遥测文件 state.json 和车辆参数表。", zh-TW = "讀取遊戲目錄裡的 version.xml 和 mod 檔案（體檢 / 安裝前核對），以及遊戲寫出的遙測檔 state.json 和車輛參數表。", en = "Read version.xml and the mod files inside the game folder (health checks and pre-install verification), plus the telemetry file state.json written by the game and the vehicle data tables.", ja = "ゲームフォルダーの version.xml と mod ファイル（動作確認・インストール前の照合）、およびゲームが書き出すテレメトリーファイル state.json と車両パラメーター表を読み取ります。", ko = "게임 폴더의 version.xml 과 mod 파일(상태 점검·설치 전 확인), 그리고 게임이 기록하는 원격 측정 파일 state.json 과 차량 매개변수 표를 읽습니다.", ru = "Читать version.xml и файлы mod в папке игры (проверка состояния и сверка перед установкой), а также файл телеметрии state.json, который пишет игра, и таблицы параметров техники.", es = "Leer version.xml y los archivos del mod dentro de la carpeta del juego (comprobación de estado y verificación previa a la instalación), además del archivo de telemetría state.json que escribe el juego y las tablas de parámetros de vehículos.", pt = "Ler o version.xml e os arquivos do mod dentro da pasta do jogo (verificação de estado e conferência antes de instalar), além do arquivo de telemetria state.json gravado pelo jogo e das tabelas de parâmetros dos veículos." }
 
 [permissions.require."system.fs:write"]
-reason = { zh-CN = "在本机写战绩账本 battles.jsonl，用于跨局复盘。", zh-TW = "在本機寫戰績帳本 battles.jsonl，用於跨局複盤。", en = "Write a local battle log (battles.jsonl) for cross-battle recaps.", ja = "本機に戦績ログ battles.jsonl を書き、複数試合の振り返りに使います。", ko = "이 컴퓨터에 전적 기록 battles.jsonl 을 써서 여러 판을 되돌아봅니다.", ru = "Записывать локальный журнал боёв battles.jsonl для разбора нескольких боёв.", es = "Escribir un registro local de batallas (battles.jsonl) para repasar varias partidas.", pt = "Gravar um registro local de batalhas (battles.jsonl) para revisar várias partidas." }
+reason = { zh-CN = "写本机战绩账本 neko_battles.jsonl；安装 / 卸载 mod 时写、删游戏目录下的 res_mods/<版本>/scripts/client/gui/mods（只动 9 个固定 mod 文件 + LICENSE.txt + mod_manifest.json，共 11 项；写前先备份、失败回滚、绝不删目录）。", zh-TW = "寫本機戰績帳本 neko_battles.jsonl；安裝 / 卸載 mod 時寫、刪遊戲目錄下的 res_mods/<版本>/scripts/client/gui/mods（只動 9 個固定 mod 檔案 + LICENSE.txt + mod_manifest.json，共 11 項；寫前先備份、失敗回滾、絕不刪目錄）。", en = "Write the local battle log neko_battles.jsonl, and write/delete files under the game's res_mods/<version>/scripts/client/gui/mods when installing or uninstalling the mod (only the 9 fixed mod files plus LICENSE.txt and mod_manifest.json — 11 items in total; back up before writing, roll back on failure, never delete the folder).", ja = "本機の戦績ログ neko_battles.jsonl を書き、mod のインストール / アンインストール時にゲームの res_mods/<バージョン>/scripts/client/gui/mods へ書き込み・削除します（9 個の固定 mod ファイル + LICENSE.txt + mod_manifest.json の計 11 項目のみ。書き込み前にバックアップ、失敗時はロールバック、フォルダーは削除しません）。", ko = "이 컴퓨터에 전적 기록 neko_battles.jsonl 을 쓰고, mod 설치/제거 시 게임의 res_mods/<버전>/scripts/client/gui/mods 에 파일을 쓰거나 삭제합니다(9개 고정 mod 파일 + LICENSE.txt + mod_manifest.json, 총 11개 항목만 해당. 쓰기 전 백업, 실패 시 롤백, 폴더는 절대 삭제하지 않음).", ru = "Записывать локальный журнал боёв neko_battles.jsonl, а при установке / удалении mod писать и удалять файлы в res_mods/<версия>/scripts/client/gui/mods игры (только 9 фиксированных файлов mod + LICENSE.txt + mod_manifest.json, всего 11 пунктов; перед записью — резервная копия, при сбое — откат, папка никогда не удаляется).", es = "Escribir el registro local de batallas neko_battles.jsonl y, al instalar o desinstalar el mod, escribir y borrar archivos en res_mods/<versión>/scripts/client/gui/mods del juego (solo los 9 archivos fijos del mod + LICENSE.txt + mod_manifest.json, 11 elementos en total; copia de seguridad antes de escribir, reversión si falla y nunca se borra la carpeta).", pt = "Gravar o registro local de batalhas neko_battles.jsonl e, ao instalar ou desinstalar o mod, gravar e apagar arquivos em res_mods/<versão>/scripts/client/gui/mods do jogo (apenas os 9 arquivos fixos do mod + LICENSE.txt + mod_manifest.json, 11 itens no total; backup antes de gravar, reversão em caso de falha e a pasta nunca é apagada)." }
+
+# 阶段 2（0.1.1）：一键安装/更新 mod。只连 Gitee / GitHub 及其下载 CDN 读 latest.json
+# 和发布包（HTTPS，重定向每跳都过白名单）；域名白名单写死在 mod_install.py 的
+# ``ALLOWED_HOSTS`` / ``ALLOWED_HOST_SUFFIX`` / ``ALLOWED_GITEE_SUFFIX``，这里是同一份的
+# 声明式镜像（hosts 只对 system.network:connect 有意义，CLI 校验会核类型）。
+[permissions.require."system.network:connect"]
+reason = { zh-CN = "下载并安装 mod 数据端：从 Gitee / GitHub 读取版本信息并下载发布包。", zh-TW = "下載並安裝 mod 資料端：從 Gitee / GitHub 讀取版本資訊並下載發佈包。", en = "Download and install the mod data side: read version info and release packages from Gitee / GitHub.", ja = "mod データ側をダウンロードしてインストールします：Gitee / GitHub からバージョン情報とリリースパッケージを取得します。", ko = "mod 데이터 측을 내려받아 설치합니다: Gitee / GitHub 에서 버전 정보와 릴리스 패키지를 받습니다.", ru = "Скачивать и устанавливать mod: читать сведения о версии и пакет релиза с Gitee / GitHub.", es = "Descargar e instalar el mod: leer la versión y el paquete de la versión desde Gitee / GitHub.", pt = "Baixar e instalar o mod: ler a versão e o pacote de lançamento do Gitee / GitHub." }
+hosts = ["gitee.com", "*.gitee.com", "github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com", "github-releases.githubusercontent.com"]

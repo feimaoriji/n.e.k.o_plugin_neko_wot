@@ -8,10 +8,10 @@
   击穿率低 `hits >= 3 且 pens*3 <= hits`／兑现率低 `fired >= 3 且 pens*4 <= fired`；
   命中算多（`hits*2 >= fired`）→ 跳弹型 `clip_low_pen`，否则 → 打飞型 `clip_low_hit`。
 * 机关炮：`pens == 0 且 hits >= 3 且 fired >= 10` → `auto_all_ricochet`（取代静默）。
-* 顺序严格按派单 见设计文档：低效档排在 `pens <= 0`（全跳/空梭）**之后**，不抢那两句。
+* 顺序严格按派单 §2.3：低效档排在 `pens <= 0`（全跳/空梭）**之后**，不抢那两句。
 * 每局上限（P12 精神）：低效两档共用 3 次、机关炮全跳 2 次，**只在说出口时扣**。
 
-本文件十三条，逐条对应派单 见设计文档 的可观察清单 + 两条反向锚点（额度、配置退回）。
+本文件十三条，逐条对应派单 §4 的可观察清单 + 两条反向锚点（额度、配置退回）。
 """
 
 from __future__ import annotations
@@ -85,7 +85,7 @@ def test_low_pen_boundary_fired_four_hit_three_pen_one():
 def test_good_volley_is_not_low_efficiency():
     """5 发 5 中 3 穿：击穿率不低、兑现率也不低 → 仍是原 `clip_hit_pen`。
 
-    （派单 见设计文档 这一条写的"仍是 clip_pen_missed"是笔误：`hit_no_pen = 2 > 0` 且 `pen > 0`
+    （派单 §4 这一条写的"仍是 clip_pen_missed"是笔误：`hit_no_pen = 2 > 0` 且 `pen > 0`
     时现行链路给的是 `clip_hit_pen` =「五发五中三穿，653。」，v2.45 起的既有用例也这么锁。）
     """
     assert _render(5, 5, 3, 653) == "五发五中三穿，653。"
@@ -97,7 +97,7 @@ def test_two_round_burst_is_not_low():
 
 
 def test_zero_pen_keeps_the_old_hit_no_pen_tier():
-    """全跳（`pen == 0`）已有自己的句子，低效档**不许抢**（派单 见设计文档 第 7 步优先）。"""
+    """全跳（`pen == 0`）已有自己的句子，低效档**不许抢**（派单 §2.3 第 7 步优先）。"""
     assert _render(5, 5, 0) == "五发五中零穿，全跳开了……"
 
 
@@ -128,7 +128,7 @@ def test_low_eff_quota_is_five_by_product_decision():
 
 
 def test_not_spoken_does_not_burn_the_quota():
-    """候选被顶掉（没走 `_commit`）不扣额度 —— 派单 见设计文档 硬要求。"""
+    """候选被顶掉（没走 `_commit`）不扣额度 —— 派单 §2.4 硬要求。"""
     arb, _ = _arb()
     for _ in range(MAX_LOW_EFF + 1):
         assert arb._render_fire_burst(_payload(5, 1, 1, 750)) == "五发才中一，750，这梭散了。"

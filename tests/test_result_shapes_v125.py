@@ -5,7 +5,7 @@
 * mod v1.24 起产 ``result = {"outcome": "win|lose", ...}``，而插件读 ``result["won"]``
   （bool）—— 键名对不上，**结算胜负那句永远不会说**。两边各自有测试、各自全绿，
   协议快照也测不出来，因为快照只校验"顶层键稳定"，不校验 result 内部语义。
-* v1.25 把 mod 侧改成协议 见设计文档 形状（``won``/``kills``/``damage``/...）+ v1.24 兼容
+* v1.25 把 mod 侧改成协议 §6 形状（``won``/``kills``/``damage``/...）+ v1.24 兼容
   字段并存，这个文件就是"形状对齐"的闸门。
 
 三条用例覆盖：回放实测形状 / 真打假设形状 / 旧 v1.24 形状（向后兼容现状）。
@@ -67,7 +67,7 @@ def test_legacy_v124_shape_is_now_read_by_outcome() -> None:
     """旧 v1.24 形状（只有 ``outcome``，没有 ``won``）：v1.30 起**按 outcome 判定**。
 
     这条用例原来是"已知缺口"锁：读端只认 ``won``（bool），``outcome`` 一律不翻译。
-    M1 冻结的协议（DATA_PROTOCOL 见设计文档）把派生顺序写死了：
+    M1 冻结的协议（DATA_PROTOCOL §5.3）把派生顺序写死了：
     ``result.won === true → win``、``=== false → lose``、``result.outcome == "win"/"lose"``、
     ``result.draw === true → draw``、其余 ``unknown``。所以 v1.30 起 outcome 是**协议
     指定**的第三顺位来源，这里改成锁"它确实被认了、而且只认 win/lose 两个字面量"。
@@ -78,7 +78,7 @@ def test_legacy_v124_shape_is_now_read_by_outcome() -> None:
     said = arbiter_mod.Arbiter().observe(_frame(result), now=1000.0)
     assert said is not None, "旧形状也不许崩"
     assert "这一局结束了" in said
-    assert "赢了" in said, "协议约定第三顺位：outcome == \"win\" 必须认：%r" % (said,)
+    assert "赢了" in said, "协议 §5.3 第三顺位：outcome == \"win\" 必须认：%r" % (said,)
 
     # 只认两个字面量：别的 outcome 值一律不下结论（不猜）。
     for bogus in ("Victory", "WINNER", "", "unknown", None):

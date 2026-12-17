@@ -13,7 +13,7 @@
 3. 本文件用**那一局的真实节奏**回放：同一个回放，开关关着 → 队伍事件 0 条；
    开关打开 → 真的会出一串"干掉一个。"。两条一起看，才排除"用例本身没驱动检测器"的假绿。
 
-反向对照（把闸拆掉任意一道就红）见 ``docs/GATE_MATRIX.md`` 见设计文档 的纪律。
+反向对照（把闸拆掉任意一道就红）见 ``docs/GATE_MATRIX.md`` §7 的纪律。
 """
 
 from __future__ import annotations
@@ -53,7 +53,7 @@ INCIDENT_TIMELINE: tuple[tuple[float, int, int], ...] = (
     (396.0, 0, 13),     # 16:39:22 干掉一个。
 )
 
-# 实机生产参数（<本机数据目录>\...\plugins\neko_wot\config\plugin.toml）
+# 实机生产参数（`plugins/neko_wot/config/plugin.toml`）
 PROD = {"min_gap_s": 2.0, "idle_fill_s": 30.0}
 
 

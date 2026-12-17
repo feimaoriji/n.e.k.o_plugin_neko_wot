@@ -88,7 +88,7 @@ class VehicleClipParams:
 
 
 # ---- v2.46：小口径机关炮（一梭只回调一次 ``onVehicleShot``）的**静态**判据 ----
-# 口径（2026-11-15 任务书，已按 ``data/vehicle_clip_params.json`` 实测校准）：
+# 口径（2026-11-15 规格，已按 ``data/vehicle_clip_params.json`` 实测校准）：
 #
 #   clip_capacity >= 20                                  → 机关炮
 #   或 clip_capacity >= 8 且 short_reload_s <= 0.2       → 机关炮
@@ -112,7 +112,7 @@ def is_autocannon(params: VehicleClipParams | None) -> bool:
 
     ``source == "fallback"`` 的参数（表里查不到、由 ``_resolve_clip_context`` 拿运行时
     ``clip_size`` 兜底造出来的伪参数）同样 ``False`` —— **表里没有的车型一律走原话术**，
-    哪怕它的运行时弹夹看起来像机关炮（保守口径，任务书第 2 条）。
+    哪怕它的运行时弹夹看起来像机关炮（保守口径，规格第 2 条）。
     """
     if params is None:
         return False

@@ -70,11 +70,11 @@ class Frame:
     player_id: int | None = None
     me: dict[str, Any] | None = None
     team: dict[str, Any] | None = None
-    # 局信息（DATA_PROTOCOL 见设计文档）：period / bonus_type / type_id / vehicles / map。
+    # 局信息（DATA_PROTOCOL #2.2）：period / bonus_type / type_id / vehicles / map。
     # v2.4 起插件真的用它了（``arena.period == 2`` 才算"战斗阶段"），所以协议里
     # 这一块不再是"只给排障看"。字段一律原样保留、不做类型清洗——读端按需判。
     arena: dict[str, Any] | None = None
-    # 本局的计数语义（DATA_PROTOCOL 见设计文档 / v1.30）：``standard`` / ``wave`` / ``unknown``。
+    # 本局的计数语义（DATA_PROTOCOL #4.2 / v1.30）：``standard`` / ``wave`` / ``unknown``。
     # 它是**顶层**键、不在 ``team`` 里：拿不到我方队号时 ``team`` 整块是 ``null``，
     # 而"这局的敌人数能不能数"恰恰在最不确定的局最需要它。
     mode_kind: str | None = None

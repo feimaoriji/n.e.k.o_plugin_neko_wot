@@ -3,7 +3,7 @@
 **v2.23 及以前的错误链**（两条，叠在一起才成了"永远误报"）：
 
 1. ``Arbiter._absorb_hits`` 从 **``you_damaged``** 的 payload 里取
-   ``payload.get("hitDirYaw")``，可协议 见设计文档 的 ``you_damaged`` 只有
+   ``payload.get("hitDirYaw")``，可协议 §5.2 的 ``you_damaged`` 只有
    ``health / delta / ratio_after / hits / last_ts`` 这几个键 —— 那个键**恒为 None**；
 2. ``_angle_gap`` / ``SUPPRESS_SPREAD_DEG = 60.0`` 是按**度**设计的，而方向真正长在
    ``you_hit.yaw`` 上（**弧度**），就算改对键名也不能直接喂（``% 360.0`` 会得到 0~6.28）。
@@ -23,7 +23,7 @@ v2.24 的行为：
 * ``speak`` / ``drop`` 的 ``suppressed`` 行尾带 ``hits=n spread=yes|no yaws=[...]``
   （角度 1 位小数、最多 4 个，⛔ 不含攻击者 / 距离 / 角度话术）。
 
-自检闸（任务书 见设计文档 a~g；g = 全量 pytest + ruff，不在本文件里）：
+自检闸（规格 §2 a~g；g = 全量 pytest + ruff，不在本文件里）：
 
 | 闸 | 用例 |
 |---|---|
@@ -75,7 +75,7 @@ def _hit(seq: int, payload: dict | None = None) -> dict:
 
 
 def _damaged(seq: int, *, health: int = 1672, max_health: int = 1900, delta: int = 228) -> dict:
-    """一条 ``you_damaged``：协议 见设计文档 的字段，**没有方向键**（v2.24 一个都不读）。"""
+    """一条 ``you_damaged``：协议 §5.2 的字段，**没有方向键**（v2.24 一个都不读）。"""
     return {
         "seq": seq,
         "id": "you_damaged",

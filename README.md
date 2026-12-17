@@ -3,7 +3,8 @@
 把《坦克世界》里**你自己屏幕上本来就看得见**的事实，说成一句中文陪伴话术：
 这一发穿没穿、整梭打了几中几穿、还剩几发、装填还有多久、队友少没少、这局结算赚没赚。
 
-> **数据边界（一句话）**：只读本机一个遥测 JSON 文件（`%LOCALAPPDATA%\WoT_Copilot\state.json`），
+> **数据边界（一句话）**：读本机遥测文件（`%LOCALAPPDATA%\WoT_Copilot\state.json`）做战斗播报；
+> 联网只在「检查更新 / 安装 mod」两步发生（可在设置里关掉自动检查）；
 > **不读写游戏进程内存、不注入、不做画面叠加**；**不提供任何敌方位置 / 距离 / 装填 / “该打谁”**，
 > 也不读取任何敌方数据。详见 [隐私与合规](#隐私与合规)。
 
@@ -49,6 +50,15 @@
 
 ### 面板（N.E.K.O Hosted UI）
 
+面板分成四页（宿主按 `plugin.toml` 的声明顺序渲染成子标签页）：
+
+| 页 | 里面有什么 |
+| --- | --- |
+| 总览 | 连接 / 战斗 / 急停 / 试跑状态、最近一句、急停 / 恢复 / 测试开口按钮 |
+| mod 安装 | mod 体检卡（游戏目录、客户端版本、mods 目录、已装版本、缺失文件数、manifest 校验）+ **一键安装 / 更新 / 卸载**（带确认框与备份回滚），复制路径 / 安装步骤，填入游戏目录 |
+| 配置 | 三档预设 + 全部可调开关 |
+| 日志 | 最近一句与最近 12 条决策（新 → 旧，含中文原因） |
+
 开关全部在面板里，**就地热生效、不用重启**：
 
 | 开关 | 默认 | 作用 |
@@ -74,9 +84,24 @@
 - **手动安装**：把本目录放到 `N.E.K.O/plugin/plugins/neko_wot`，重启 N.E.K.O。
 - 装好后默认 `dry_run = true`（只写日志）；在面板里关掉「安全试跑」才会出声。
 
-### 2. mod 数据端（游戏侧，**目前需要手动安装**）
+### 2. mod 数据端（游戏侧）
 
-> ⚠️ **一键安装 mod 目前尚未实现**，需要在游戏目录里手动放置文件。
+**面板一键安装 / 更新 / 卸载（0.1.1 起，推荐）**
+
+打开面板「mod 安装」页 → 顶部会自动检查一次最新版（受 `mod_auto_check` 控制，可关）
+→ 没装过点「安装 mod」、有新版点「更新」→ 确认框里核对**来源、版本、目标目录、将写入的
+文件数、下载大小** → 点「确认安装」。
+
+- 只写 / 删 `res_mods\<版本>\scripts\client\gui\mods` 下的 **9 个 mod 文件 + `LICENSE.txt` +
+  `mod_manifest.json`（共 11 项）**：
+  **不删目录**、不碰 `res_mods` 里别人的 mod；
+- 写之前先把同名旧文件备份到插件数据目录的 `backup\<时间戳>\`，任何一步失败**自动回滚**；
+- 游戏在运行、**或无法确认是否在运行**时直接拒绝写入（不猜、不硬来）；非 Windows 明确报"不支持在此平台安装"；
+- 下载只走 HTTPS + 域名白名单，校验 sha256 与大小，失败不留半成品；确认框与执行绑定，
+  版本 / 指纹 / 文件数在点确认后变了会要求重新确认；
+- 卸载也在同一张卡片：「卸载 mod」→ 确认框写明只删插件自己的文件（越界的名字跳过、绝不删）。
+
+**手动安装（兜底，面板不可用时照旧可用）**
 
 1. 找到游戏目录下的 `res_mods\`：
    `...\World_of_Tanks_CN\res_mods\`
@@ -86,7 +111,13 @@
    `res_mods\<版本号>\scripts\client\gui\mods\`
    解压后该目录下应直接看到 `mod_wot_copilot.pyc` 等文件（**扁平结构，不要再套一层文件夹**）。
 4. **完全退出游戏再重开**（mod 是游戏进程内的脚本，不能热重载）。
-5. 验证：进入战斗后，`%LOCALAPPDATA%\WoT_Copilot\state.json` 的 `mode` 应为 `battle`，面板状态区显示「数据已连接」。
+5. 验证：进入战斗后，`%LOCALAPPDATA%\WoT_Copilot\state.json` 的 `mode` 应为 `battle`，面板「总览」页的状态区应显示「数据已连接」。
+
+> **装好后可在面板里检测 mod 是否到位**：「mod 安装」页的「mod 状态」卡会显示游戏目录、客户端版本、
+> mods 目录、已装 mod 版本与缺失文件数，并给出可复制的路径/安装步骤（**体检只读**；安装 / 卸载的
+> 写入目标是配置里的游戏目录，只动白名单内的 11 项，写前备份、不删目录）。
+> 自动找不到游戏时，用卡里的「填入游戏目录」把路径写进配置 `wot_game_dir`（目录里要有 `version.xml`
+> 或 `res_mods`，否则保存会直接报错、不写配置）。
 
 > 数据端与插件版本不必严格一致，但**建议同版本**：状态字段是两边约定好的，跨大版本可能缺字段。
 
@@ -95,7 +126,8 @@
 ## 配置
 
 配置文件是宿主的 `config.toml` 的 `[neko_wot]` 段（样例见 [`config.example.toml`](config.example.toml)），
-面板里能改的 17 个键都在白名单内、就地生效；`output_mode` / `info_channel` 属输出通道，只在配置文件里改。
+面板里能改的 17 个键都在白名单内、就地生效；`output_mode` / `info_channel` 属输出通道，只在配置文件里改，
+`wot_game_dir` 是自由文本路径（由面板「填入游戏目录」写，也能手填）。
 
 | 键 | 默认 | 作用 |
 | --- | --- | --- |
@@ -116,16 +148,31 @@
 | `interrupt_mode` | `critical` | 插话策略：`off` / `critical` / `all` |
 | `dry_run` | 开 | 安全试跑：只写日志、不投递 |
 | `replay_silent` | 开 | 回放期间完全不播报、不写账本 |
+| `auto_scan` | 开 | 找不到游戏时是否扫描本地固定盘（关 = 只查配置 / 启动器 / 注册表） |
+| `wot_game_dir` | 空 | 游戏根目录（空 = 自动查找）；**体检 + 安装 / 卸载的目标根**，面板「mod 安装」页的「填入游戏目录」写的就是它 |
+| `mod_auto_check` | 开 | 打开「mod 安装」页时是否自动查一次最新版（只查不装；关 = 一个请求都不发，手动「检查更新」仍可用） |
+| `mod_channel` | `auto` | mod 发布源：`auto`（先 Gitee 再 GitHub）/ `gitee` / `github`；脏值回落 `auto` |
+
+> `wot_game_dir` 是唯一**不在**面板白名单里的键（自由文本路径不适合滑块/开关那套控件），
+> 面板走专门的 `set_game_dir` 动作写它；也可以直接在配置文件里手填。
+> `mod_auto_check` / `mod_channel` 目前也**不在**面板白名单里，只能在配置文件里改（P2-9，待补面板控件）。
 
 ---
 
 ## 隐私与合规
 
-- **只读本机遥测**：唯一数据来源是 mod 写出的 `state.json`（本机文件，4Hz），不联网、不上传。
+- **只读遥测**：战斗数据来源是 mod 写出的 `state.json`（本机文件，4Hz），不上传。
+- **只下载、不上传、不遥测**：联网只发生在「检查更新」和「确认安装 mod」两步——从 Gitee /
+  GitHub 读取 `latest.json` 与发布包（HTTPS + 域名白名单：`gitee.com` / `*.gitee.com` /
+  `github.com` / GitHub 下载 CDN 的已知主机）；请求里不带任何本机信息，没有统计上报；
+  `mod_auto_check = false` 后打开面板一个请求都不发。详见 [`docs/DATA_BOUNDARY.md`](docs/DATA_BOUNDARY.md)。
 - **不读游戏内存、不注入、不做画面叠加**：mod 只用游戏官方脚本接口读“你自己屏幕上已经能看见”的数据。
 - **不提供敌方信息**：不输出任何敌方位置、距离、装填时间，也不存在“该打谁”的建议；敌方相关字段一律不读。
 - **不修改游戏**：不发送输入、不改变游戏状态；所有播报只作用于语音/气泡通道。
-- **本地账本**：`neko_battles.jsonl` 只在本机、只记你自己每局的结算数字；`history_enabled=off` 即完全不写。
+- **只写该写的文件**：游戏目录里只碰 `res_mods\<版本>\scripts\client\gui\mods` 下的 9 个 mod 文件 +
+  `LICENSE.txt` + `mod_manifest.json`（共 11 项，写前备份、失败回滚、不删目录）；本机账本
+  `neko_battles.jsonl` 只记你自己每局的
+  结算数字，`history_enabled=off` 即完全不写。
 
 ---
 
@@ -144,20 +191,14 @@
 
 | 现象 | 先看这里 |
 | --- | --- |
-| 一句话都不说 | 面板里 `dry_run` 是不是还开着；`output_mode` 是否为 `verbatim` |
-| 面板显示「数据陈旧 / 读取错误」 | 游戏是否在战斗中、mod 是否装到了当前客户端版本目录、`state.json` 是否在更新 |
+| 一句话都不说 | 面板「配置」页里 `dry_run` 是不是还开着；`output_mode` 是否为 `verbatim` |
+| 面板显示「数据陈旧 / 读取错误」 | 游戏是否在战斗中、mod 是否装到了当前客户端版本目录、`state.json` 是否在更新（「总览」页的状态卡） |
 | 只有部分事件不播 | 对应开关是否关掉（如 `recap_enabled`、`countdown_enabled`）；`debug_log=true` 时插件日志里会写 `drop … reason=…` |
 | 回放里没声音 | 默认行为（`replay_silent` 开），属预期 |
 
 更细的字段与闸门说明见 [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) 与 [`docs/DATA_BOUNDARY.md`](docs/DATA_BOUNDARY.md)。
 
 ---
-
-## 许可
-
-- 代码许可：**Apache License 2.0**，见 [LICENSE](LICENSE)。
-- 版权与免责：见 [NOTICE](NOTICE)（非官方粉丝作品，与 Wargaming 无关；不包含、不链接、不分发任何游戏客户端代码）。
-- 贡献约定：见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 文档索引
 
@@ -173,4 +214,4 @@
 
 ## 版本
 
-当前版本见 [`plugin.toml`](plugin.toml) 的 `version`。变更摘要见 [`docs/CHANGELOG_DETAIL.md`](docs/CHANGELOG_DETAIL.md) 顶部「0.2.0」一节。
+当前版本见 [`plugin.toml`](plugin.toml) 的 `version`。变更摘要见 [`docs/CHANGELOG_DETAIL.md`](docs/CHANGELOG_DETAIL.md) 顶部「0.1.1」一节。

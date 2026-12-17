@@ -1,6 +1,6 @@
 """v2.19 / P2：C5 受击反应分档 + C6 劣势/残局细分 + C7 开场人格化。
 
-路线图：``docs/COMPANION_ROADMAP.md`` 见设计文档。每条功能都成对验：
+路线图：``docs/COMPANION_ROADMAP.md`` §3。每条功能都成对验：
 
 **该说话**（阈值命中、合并成一句、三档分得开、账本可用），
 **不该说话**（缺 ``max_health`` / 超 15 秒冷却 / 超单局 8 句 / 同一档第二次 /
@@ -79,8 +79,8 @@ def _damaged(seq: int, *, delta: int, max_health: int = 1900, health: int = 1500
     }
 
 
-# 定标报告里的一个真实车体朝向（HIT_DIRECTION.md 见设计文档）。``_hit`` 的 ``rel_deg`` 是
-# **相对车体**的方位角，按 见设计文档 反算成协议形状的 ``yaw`` / ``yaw_deg`` / ``hull_yaw``。
+# 定标报告里的一个真实车体朝向（HIT_DIRECTION.md §4）。``_hit`` 的 ``rel_deg`` 是
+# **相对车体**的方位角，按 §5 反算成协议形状的 ``yaw`` / ``yaw_deg`` / ``hull_yaw``。
 HULL_YAW = -1.5383
 
 

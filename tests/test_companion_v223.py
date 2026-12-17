@@ -2,19 +2,19 @@
 
 这块的**缺口**不是"话术不好"，是"前线局一句话都没有"：``time_low``（v2.4）只认
 ``arena.time_left``（v1.27 显式剩余秒），而前线局那个键**整局都不存在**
-（DATA_PROTOCOL 见设计文档 注 3：客户端只给 ``periodEndTime`` / ``periodLength`` 这类绝对
+（DATA_PROTOCOL §4.2 注 3：客户端只给 ``periodEndTime`` / ``periodLength`` 这类绝对
 时间，写端按红线不做减法反推）→ 一局都不会说倒计时。mod v1.40 补了
 ``arena.t_left / t_src / t_period``（照客户端 ``max(0, periodEndTime - serverTime)``
 每 tick 现算，**是推导值**），本版才开始消费它。
 
-协议依据（``DATA_PROTOCOL.md`` 见设计文档「``t_left`` / ``t_src`` / ``t_period``」整段）：
+协议依据（``DATA_PROTOCOL.md`` §2.2「``t_left`` / ``t_src`` / ``t_period``」整段）：
 
 * ``t_src == "server_clock"`` 才可信（回放/缺 ``periodEndTime``/首帧一律 null）；
 * ``t_period`` 是算出这个值时的 ``arena.period`` —— **不等 = 上个阶段的值，作废**；
 * ``t_left`` 是 ``int | null``，负数钳 0；**⛔ 绝不许用它判战斗结束**；
 * 回放时三键显式 null。
 
-自检闸（任务书 见设计文档 的 a~i）逐条对应：
+自检闸（规格 §3 的 a~i）逐条对应：
 
 | 闸 | 用例 |
 |---|---|
@@ -311,7 +311,7 @@ def test_e_missing_or_dirty_t_left_is_not_zero():
 
 # ============================================================ f) 回放帧
 def test_f_replay_frame_with_null_t_left_is_silence():
-    """回放/离线：写端把三键写成**显式 null**（协议 见设计文档）→ 读端闭嘴。
+    """回放/离线：写端把三键写成**显式 null**（协议 §2.2）→ 读端闭嘴。
 
     ⚠️ 读端这里**不另认 ``state.replay``**：协议把"回放不可信"落实成三键 null 这个
     可判定形状，读端只对"拿不到可信倒计时"负责。回放里若写端违约给了数，那是写端
@@ -357,7 +357,7 @@ def test_g_overtime_latch_survives_a_non_battle_frame():
 
 
 def test_g_overtime_latch_does_not_touch_the_time_low_lock():
-    """两把锁**各管各的**（任务书 B3）：t_left 链的锁不碰 ``_time_low_locked``，反之亦然。"""
+    """两把锁**各管各的**（规格 B3）：t_left 链的锁不碰 ``_time_low_locked``，反之亦然。"""
     arb, _ = _arb(min_gap_s=0.0)
     arb.observe(_frame(1, _t_arena(200, overtime=True)), 0.0)
     assert arb._countdown_locked is True
@@ -500,7 +500,7 @@ def test_countdown_event_shape_and_tier():
 
 # ============================================================ 日志 src 尾巴
 def test_drop_lines_also_carry_the_source():
-    """``drop`` 行同样要能看出是谁供的数（任务书 D）—— 两条链各验一次。
+    """``drop`` 行同样要能看出是谁供的数（规格 D）—— 两条链各验一次。
 
     同一帧塞一条 critical（``you_died``）把 warning 档的时钟句挤掉，看 drop 行的
     ``level_lost_to_critical`` 后面有没有 ``src=``。
@@ -539,7 +539,7 @@ def test_three_phrases_are_shipped_short_and_compliant(tier, text):
     assert len(text) <= 14, (tier, text, len(text))
     assert re.search(r"\d", text) is None, (tier, text)
     assert not arbiter_mod.preach_is_forbidden(text), (tier, text)
-    # "分钟"本身是这三句的正当用词（任务书给的正是"还有两分钟"），禁的是**数字**
+    # "分钟"本身是这三句的正当用词（规格给的正是"还有两分钟"），禁的是**数字**
     # （上面 ``\d`` 那条）与敌方/位置/战术词。
     for banned in ("敌人", "敌方", "对面", "位置", "距离", "米", "秒", "建议", "躲", "撤", "绕"):
         assert banned not in text, (tier, banned, text)

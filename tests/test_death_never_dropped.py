@@ -34,7 +34,7 @@ settings_mod = _pkg.settings
 plugin_mod = _pkg
 state_reader = _pkg.state_reader
 
-# 实机生产参数（<本机数据目录>\...\plugins\neko_wot\config\plugin.toml）：
+# 实机生产参数（`plugins/neko_wot/config/plugin.toml`）：
 # min_gap_s = 2.0 / idle_fill_s = 30.0 / interrupt_enabled = true。
 PROD = {"min_gap_s": 2.0, "idle_fill_s": 30.0}
 

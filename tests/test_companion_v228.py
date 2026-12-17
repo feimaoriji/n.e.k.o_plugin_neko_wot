@@ -323,7 +323,7 @@ def test_battle_end_is_never_blocked_by_the_death_window():
 def test_a_second_death_inside_the_window_is_also_quiet():
     """窗口的语义就是"这一段不再说话"：第二次阵亡（deaths 涨了）同样在窗内被丢。
 
-    这是**有意的取舍**（任务书 v2.28）：阵亡那句本身够玩家缓几秒，窗内再喊一次只会
+    这是**有意的取舍**（规格 v2.28）：阵亡那句本身够玩家缓几秒，窗内再喊一次只会
     在出口时变成"两条阵亡叠在一起"。
     """
     arb, log = _arb(death_quiet_s=6.0)
@@ -684,7 +684,7 @@ def test_every_shipped_reload_detail_tier_is_present_and_has_one_line():
 # 背景：2026-11-08 15:33~15:38 那局 4 发自动装填车，mod.log 里三处满足"开火打断"边沿，
 # 插件日志里却一条 reload_detail 候选都没有 —— 静默 return 一个字都不打，无从定位。
 # v2.29 给每个静默出口加一行**限流**的 ``reload trace: reason=…``，给边沿加一行
-# ``reason=edge_candidate … tier=… block=…``。下面三条是任务书 a/b/c 的回归闸，
+# ``reason=edge_candidate … tier=… block=…``。下面三条是规格 a/b/c 的回归闸，
 # 外加"限流"与"其余闸位都挂上了"的补充闸。
 
 

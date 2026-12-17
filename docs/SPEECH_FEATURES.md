@@ -49,7 +49,7 @@
 
 | 能力 | 触发 / 判据 | 说什么 | 硬约束 |
 |---|---|---|---|
-| **断带 / 断轮双层** | `you_hit` + `crits_count == 1` + `crits_devices` 含 `track`/`wheel` | `critical`（受损）："履带伤了。" / "轮子伤了。"；`destroyed`（打断）："履带断了。" / "轮子断了。" | 设备名以 `DATA_PROTOCOL.md 见设计文档b` 为准（`track`/`wheel`，大小写/空格容错）；严重度只从原始 `crits` 掩码解（`16/512` 受损、`65536/2097152` 打断）；⛔ `blocked=true`、`crits_devices=[]`、gun/turretRotator 等非行走机构**一个字都不说**；同一 burst 只说一次；15 秒内最多 2 句；话术**不带数字** |
+| **断带 / 断轮双层** | `you_hit` + `crits_count == 1` + `crits_devices` 含 `track`/`wheel` | `critical`（受损）："履带伤了。" / "轮子伤了。"；`destroyed`（打断）："履带断了。" / "轮子断了。" | 设备名以 `DATA_PROTOCOL.md §5.1b` 为准（`track`/`wheel`，大小写/空格容错）；严重度只从原始 `crits` 掩码解（`16/512` 受损、`65536/2097152` 打断）；⛔ `blocked=true`、`crits_devices=[]`、gun/turretRotator 等非行走机构**一个字都不说**；同一 burst 只说一次；15 秒内最多 2 句；话术**不带数字** |
 | **机制开场自述** | `battle_start` + `me.mech` | 25 类固定 key 各一句（v2.21 起）：9 类通用（双管 / 双管切换 / 火箭 / 液气 / 自动液压 / 轮式 / 弹鼓 / 自动补弹 / 机关炮）+ 16 类 XI 专属（见下节） | `me.mech == []` 或表外 key → 通用开场句（**不猜**）；**C7 人格化优先**，两者都可用只出 C7；一局最多一句；与切换共用单局 6 句上限 |
 | **机制切换分档** | `mode_switched.mech` + v2.68 的 `siege_kind` / `to_state` | `turbine` → 涡轮展开/收起；`pillbox` → 碉堡展开/收起；`siege`/缺失 → 攻城展开/收起；`twinGun`/`dualGun` → 双管模式切过来了/切回单发；`autocannon` → 机关炮模式开/收；`rocket` → 火箭助推开 / **助推结束了**（v2.60：不可关的车只能说"结束"）；`shellCalibration` → 「引信校准好了，下一发吃加成。」/「引信未校准。」 | ⛔ 双管切换**不许说"齐射"**（协议没有 `canMakeDualShot`）；`unknown`/缺键 → 现状三句；`to_state`/`siege_kind` 缺失 → 回退旧两态（不 KeyError）；⛔ 引信只播状态陈述，不倒计时/不催打（P14）；保留 20 秒冷却与"只报人工切换"的既有闸门；与开场共用单局 6 句上限；两个开关各自独立 |
 
@@ -122,7 +122,7 @@ mod 新事件 `you_sight_ready`（WZ-219 的「红外搜索与跟踪系统」，
 |---|---|
 | 播报 | 「红外搜索就绪，随时能开。」（产品 2026-11-28 13:3x 逐字定稿，**照抄**） |
 | 命名 | 与官方机制名对齐（官方名：**红外搜索与跟踪系统**）—— ⛔ 不许改写成"扫描" |
-| 档位 / 优先级 | `EVENT_LEVELS` = **info**、档内 `PRIORITY=9`（任务书 见设计文档：放在 `idle_company`(8) 那一档之上、`you_shot`(26) 之下）；⛔ 不压 `battle_start`（默认 10）/ `reload_done`(12)，跨档时 critical（`you_killed` 34 / `you_died` 50 / 结算）永远优先 —— 即"不打断 critical" |
+| 档位 / 优先级 | `EVENT_LEVELS` = **info**、档内 `PRIORITY=9`（任务书 §2：放在 `idle_company`(8) 那一档之上、`you_shot`(26) 之下）；⛔ 不压 `battle_start`（默认 10）/ `reload_done`(12)，跨档时 critical（`you_killed` 34 / `you_died` 50 / 结算）永远优先 —— 即"不打断 critical" |
 | 密度 | 同类冷却 **5 s**（`TYPE_COOLDOWN_S`，按 event id 判，只做防重投递/抖动）+ **每局 6 句封顶**（`SIGHT_READY_MAX_PER_BATTLE`；只在**说出口**时计数，到顶静默丢弃、整局只一行 `sight_ready cap hit`） |
 | payload | 就是空 `{}`：渲染层**一个键都不读**（也没有可读的键），不因为"没字段"而闭嘴；`PAYLOAD_ALLOWED_KEYS` 不为它加任何键 |
 | 既有规则 | 走现有 `min_gap_s` / info 空闲闸（`idle_fill_s`，被拦直接丢、不排队）/ 话术预算；⛔ **不新增队列语义**（不进 `DEFERRABLE` / `LATEST_WINS`），既有闸（含 `you_assisted` 的 3 s 平铺静默）一个字节没动；零新配置键 |
@@ -177,11 +177,11 @@ XI 28 台全覆盖），⛔ 不许按公告/车名自造 key。
 定标报告在 mod 仓（`wot-copilot-data-mod` → `docs/HIT_DIRECTION.md`）
 （7 个实测样本，残差最大 **0.92°**；别的假设残差都是 90°/180° 量级）：
 
-* **见设计文档 结论**：`hitDirYaw` 是世界系**从攻击者指向我**的入射方向，和本 mod `_bearing_to()` 的
+* **§1 结论**：`hitDirYaw` 是世界系**从攻击者指向我**的入射方向，和本 mod `_bearing_to()` 的
   `atan2(dx, dz)` 同系同号，`hitDirYaw == bearing_to_attacker + π`；
-* **见设计文档 公式**（直接照抄，不自己推）：
+* **§5 公式**（直接照抄，不自己推）：
   `rel_deg = degrees(wrap_pi(yaw + π - hull_yaw))` —— `0` 正前、`+90` 右、`±180` 后、`-90` 左；
-* **见设计文档 第 2 条（2026-11-08 已单边标定）**：`+90 = 右手边` **成立** → `rel_deg > 0` = 右。
+* **§6 第 2 条（2026-11-08 已单边标定）**：`+90 = 右手边` **成立** → `rel_deg > 0` = 右。
   证据链见下面「M1 左右符号标定」一节；默认档仍只给前/侧/后（那是产品口径，不是证据缺口）。
 
 ### M1 左右符号标定（2026-11-08，结论：正 rel = 右）
@@ -196,7 +196,7 @@ XI 28 台全覆盖），⛔ 不许按公告/车名自造 key。
    WoT 默认键位 A=左、D=右、W=前 ⇒ **左 = `-X`、右 = `+X`、前 = `+Z`**。
 3. 所以 `rel_deg > 0`（朝 `+X`）就是坦克右手边。`bearing = atan2(dx, dz)`（mod
    `wot_copilot_collector.py:8082`）与 `hitDirYaw` 同系同号，`rel = bearing - hull_yaw`
-   的符号即物理左右 —— 与 mod 仓 `HIT_DIRECTION.md 见设计文档` 的公式**同一个符号**。
+   的符号即物理左右 —— 与 mod 仓 `HIT_DIRECTION.md §5` 的公式**同一个符号**。
 
 客户端 Python 消费链（只搬运、**没有任何取反**）：`OwnVehicleBase.py:411-419` 取
 `data.hitDirYaw` → `Avatar.py:2158-2175` → `battle_session.py:501-504` →
@@ -227,9 +227,9 @@ XI 28 台全覆盖），⛔ 不许按公告/车名自造 key。
 六句均 ≤14 字、零数字、无距离/角度/弹种/教练口吻，并过 ENEMY 禁词闸；覆盖测试见
 `tests/test_companion_v227.py`（缺档会直接红）。
 
-⚠️ **mod 仓 `docs/HIT_DIRECTION.md 见设计文档 第 2 条` 的文字同步没有在本单做**：那一侧现在有另一个
+⚠️ **mod 仓 `docs/HIT_DIRECTION.md §6 第 2 条` 的文字同步没有在本单做**：那一侧现在有另一个
 会话在跑，本单对 `<本机路径>\wot-copilot-data-mod` **只读**（红线）。建议把上面第 1~3 条
-（含行号与日期）原样补进 见设计文档 第 2 条，结论改为"已标定：`+90 = 右`"。
+（含行号与日期）原样补进 §6 第 2 条，结论改为"已标定：`+90 = 右`"。
 
 | 情形 | 行为 | 为什么 |
 | --- | --- | --- |

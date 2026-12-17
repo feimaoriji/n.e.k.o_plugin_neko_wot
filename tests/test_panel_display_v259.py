@@ -101,17 +101,17 @@ def test_every_builtin_line_survives_the_display_sanitizer():
 
 # ------------------------------------------------- ② master_name（有就用它）
 def test_master_name_resolver_only_reads_explicit_sources():
-    assert panel_mod.resolve_master_name({"master_name": "玩家甲"}) == "玩家甲"
-    assert panel_mod.resolve_master_name({"user_name": "  "}, {"nickname": "玩家乙"}) == "玩家乙"
+    assert panel_mod.resolve_master_name({"master_name": "\u80a5\u732b"}) == "\u80a5\u732b"
+    assert panel_mod.resolve_master_name({"user_name": "  "}, {"nickname": "\u6bdb\u7ebf\u56e2"}) == "\u6bdb\u7ebf\u56e2"
     assert panel_mod.resolve_master_name({"user_name": 42}) is None
     assert panel_mod.resolve_master_name(None, {}, object()) is None
 
 
 def test_master_name_is_used_when_available():
-    assert panel_mod.display_text("{MASTER_NAME}，我在呢。", master_name="玩家甲") == "玩家甲，我在呢。"
+    assert panel_mod.display_text("{MASTER_NAME}，我在呢。", master_name="\u80a5\u732b") == "\u80a5\u732b，我在呢。"
     assert (
-        panel_mod.display_text("开打了！{MASTER_NAME}，{vehicle} 上场。", master_name="玩家甲")
-        == "开打了！玩家甲，{vehicle} 上场。"
+        panel_mod.display_text("开打了！{MASTER_NAME}，{vehicle} 上场。", master_name="\u80a5\u732b")
+        == "开打了！\u80a5\u732b，{vehicle} 上场。"
     )
     # 空白名字 = 没配（别把空格替换进句子）
     assert panel_mod.display_text("{MASTER_NAME}，我在呢。", master_name="   ") == "我在呢。"
@@ -211,7 +211,7 @@ def test_display_copy_is_sanitized_but_the_pushed_line_stays_raw(monkeypatch):
 
 
 def test_display_copy_prefers_the_explicit_master_name(monkeypatch):
-    plugin = _started({"dry_run": False, "master_name": "玩家甲"})
+    plugin = _started({"dry_run": False, "master_name": "\u80a5\u732b"})
     pushes: list[str] = []
     monkeypatch.setattr(plugin, "_push_voice", lambda *args, **kwargs: pushes.append(args[1]))
 
@@ -220,7 +220,7 @@ def test_display_copy_prefers_the_explicit_master_name(monkeypatch):
     plugin._record_decision(_decision(ts=1.0, event_id="hp_critical", reason="", text=raw, decision="spoken"))
 
     status = plugin._ui_status(plugin._settings)
-    assert status["last_spoken"]["text"] == "血不多了，玩家甲，小心点。"
+    assert status["last_spoken"]["text"] == "血不多了，\u80a5\u732b，小心点。"
     assert pushes == [raw], "配置了名字也不许改播报原文（宿主仍要自己展开）"
 
 

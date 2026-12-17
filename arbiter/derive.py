@@ -102,7 +102,7 @@ def _outcome_from_state(result: dict[str, Any]) -> str:
 
 
 def _outcome_from_payload(value: object) -> str:
-    """``battle_end.payload.result``（协议 见设计文档 的四值）→ 同一套值。"""
+    """``battle_end.payload.result``（协议 #5.3 的四值）→ 同一套值。"""
     if isinstance(value, str):
         text = value.strip().lower()
         if text in ("win", "lose", "draw", "unknown"):
@@ -128,7 +128,7 @@ def _resolve_outcome(result: dict[str, Any], payload: dict[str, Any]) -> tuple[s
 def _is_frontline(mode_kind: object) -> bool:
     """这一帧是不是前线模式（``mode_kind == "frontline"``，mod v1.38）。
 
-    ``mode_kind`` 是**自由字符串**、将来还会加值（协议 见设计文档），所以判定只留这一个
+    ``mode_kind`` 是**自由字符串**、将来还会加值（协议 #4.2），所以判定只留这一个
     入口，别在别处写 ``== "frontline"`` 或自己再抄一份取值表。认不出来（``None`` /
     老 mod 缺键 / ``standard`` / ``wave`` / 未来的新值）一律 **False** —— 按现状
     处理，绝不把"没见过"当成前线。
@@ -193,7 +193,7 @@ def _numbers_snapshot(mode_kind: object, team: dict[str, Any]) -> tuple[str, int
     """→ ``(档位, 我方存活, 敌方存活或 None)``；连我方人数都读不到 → ``None``。
 
     ⛔ 敌方数字只在 ``mode_kind == "standard"`` **且** ``enemy_total_known is True``
-    时才给（协议 见设计文档 的读端义务）。波次局 / 判不出来的局一律 ``None``，话术走
+    时才给（协议 #4 的读端义务）。波次局 / 判不出来的局一律 ``None``，话术走
     ``wave`` / ``unknown`` 两档，只说我自己这边 —— 绝不拿 0 或"最后一帧"顶替。
     """
     ally = _as_count(team.get("ally_alive"))
@@ -201,7 +201,7 @@ def _numbers_snapshot(mode_kind: object, team: dict[str, Any]) -> tuple[str, int
         return None  # 连我方人数都没有：这句话一个字都编不出来
     kind = mode_kind if isinstance(mode_kind, str) else ""
     # 老版本 mod（v1.29 及以前）没有 ``mode_kind``：连"这局敌人能不能数"都不知道，
-    # 那就一句话都不说 —— 「人数看不到」本身也是关于这局模式的一句断言（协议 见设计文档：
+    # 那就一句话都不说 —— 「人数看不到」本身也是关于这局模式的一句断言（协议 #4.2：
     # 只有 ``unknown`` 才许说"看不到"，缺键不等于 ``unknown``）。
     # ⛔ 前线模式（v1.38 的 ``frontline``）**故意不在**下面这个白名单里：30v30 复活局
     # 的 ``enemy_alive`` / ``enemy_total`` 是显式 null，连"人数看不到"都不该断言 →
@@ -230,7 +230,7 @@ def _numbers_snapshot(mode_kind: object, team: dict[str, Any]) -> tuple[str, int
 
 
 def _arena_time_left(frame: Frame) -> float | None:
-    """``arena.time_left`` = 显式剩余秒（协议 见设计文档 / mod v1.27）。
+    """``arena.time_left`` = 显式剩余秒（协议 #2.2 / mod v1.27）。
 
     返回 ``None`` 的语义是**"看不到计时"**，不是"时间到了"：键不存在（写端没读到
     字段，或 ``>3600`` 的脏帧被写端整帧丢弃）、类型不对（bool / 字符串 / None）
@@ -242,7 +242,7 @@ def _arena_time_left(frame: Frame) -> float | None:
 
 
 def _arena_t_left(frame: Frame, period: int | None) -> float | None:
-    """``arena.t_left`` = 前线局本阶段剩余秒（协议 见设计文档 / mod v1.40，**推导值**）。
+    """``arena.t_left`` = 前线局本阶段剩余秒（协议 #2.2 / mod v1.40，**推导值**）。
 
     取用条件（缺一条就返回 ``None``，**不是 0**）：
       ① ``t_src == "server_clock"`` —— 写端用服务器时钟现算的才可信；``null`` / 别的
@@ -357,7 +357,7 @@ def _derive(self, frame: Frame, now: float) -> list[dict[str, Any]]:
                 self._hp_armed = False
                 self._emit(derived, "hp_critical", frame, {})
             elif self._prev_health is not None and self._prev_health >= HP_CRITICAL:
-                # 又一次跌破红线，可这一局的额度已经用掉（或启动时就在红线下）——
+                # 又一次跌破阈值（血量警戒线），可这一局的额度已经用掉（或启动时就在阈值下）——
                 # 这是"候选被额度挡下"的真实时刻，只在**这一次跌破**记一行，不是每帧都记。
                 self._log_drop("hp_critical", "quota_used")
 
@@ -365,7 +365,7 @@ def _derive(self, frame: Frame, now: float) -> list[dict[str, Any]]:
     #    "一口气干掉 15 个"就是纯纯的编事实。
     #
     #    v1.30 / US-004：``team_events_enabled`` 关着（默认）时**不合成**这条事件 ——
-    #    队友的击杀不是本人的战果，用户 2026-11-01 点名要静音。基线照旧推进，
+    #    队友的击杀不是本人的战果，作者 2026-11-01 点名要静音。基线照旧推进，
     #    打开开关时不会因为"攒了很久"而一次报一串。
     if battle and self.team_events_enabled and enemy_alive is not None and self._prev_enemy_alive is not None:
         if enemy_alive < self._prev_enemy_alive:
@@ -445,7 +445,7 @@ def _derive(self, frame: Frame, now: float) -> list[dict[str, Any]]:
 
     # ⑧ 时间播报（v2.4 ``time_low``；v2.23 增 ``countdown``）—— **两条互斥的供数链**。
     #
-    #    数据源**三级、取到就停**（任务书 A）：
+    #    数据源**三级、取到就停**（规格 A）：
     #      ① ``arena.time_left``（mod v1.27 显式剩余秒）：存在 → **v2.22 的行为一字不差**
     #         （战斗期 + ≤60 秒一局一句 + 加时合锁），**不新增 120/30 档**（D：宁缺毋滥）；
     #      ② ``arena.t_left``（mod v1.40 推导值，前线局）：只在 ① 缺位时才启用，走
@@ -453,13 +453,13 @@ def _derive(self, frame: Frame, now: float) -> list[dict[str, Any]]:
     #      ③ 两源同帧都缺 → 一句都不说（⛔ 绝不按 period / periodLength / phase 反推）。
     #
     #    ``overtime is True`` 依旧是闸：``time_low`` 那帧不喊**并且合上自己的锁**；
-    #    倒计时那条链另有一把 ``_countdown_locked``，同样一合到底（任务书 B3）。
+    #    倒计时那条链另有一把 ``_countdown_locked``，同样一合到底（规格 B3）。
     #    ``time_probe`` 是写端排障探针，这里**一个字节都不读**（判定不许依赖探针）。
-    #    ⛔ 红线：``t_left`` 是推导值，**绝不许拿来判战斗结束**（结束只认 battle_end）。
+    #    ⛔ 硬约束：``t_left`` 是推导值，**绝不许拿来判战斗结束**（结束只认 battle_end）。
     period = _as_count(arena.get("period"))
     self._time_src = None
     if self.countdown_enabled and _arena_overtime(frame):
-        # ③ 加时锁（任务书 B3）：“本局见过一次 ``overtime is True``”就够 —— 不管那帧
+        # ③ 加时锁（规格 B3）：“本局见过一次 ``overtime is True``”就够 —— 不管那帧
         # 是不是战斗阶段、自己死没死（前线局很可能就是**人死了才进加时**）。
         # 这把锁独立于 ``time_low`` 的 ``_time_low_locked``，互不代管。
         self._countdown_locked = True
@@ -522,7 +522,7 @@ def _derive(self, frame: Frame, now: float) -> list[dict[str, Any]]:
 
     # ⑩ 人数差档位（v1.30 / US-005）：6 档 + 波次/未知降级。
     #
-    #    ⛔ 判据（协议 见设计文档 的读端义务）：说"敌方还剩 N 个"必须**同时**满足
+    #    ⛔ 判据（协议 #4 的读端义务）：说"敌方还剩 N 个"必须**同时**满足
     #    ``mode_kind == "standard"``、``enemy_total_known is True``、
     #    ``enemy_alive`` 是整数。波次局敌人会一直补、未知局数不出来 —— 那时候
     #    只说我方人数（``wave`` / ``unknown`` 两档），一个敌方数字都不出现。
@@ -611,7 +611,7 @@ def _derive(self, frame: Frame, now: float) -> list[dict[str, Any]]:
 def _countdown_step(self, out: list[dict[str, Any]], frame: Frame, period: int | None) -> None:
     """``t_left`` 驱动的倒计时（v2.23 / M3）：**下降沿进档**才说，每档一局一次。
 
-    四道读端闸（缺一条就不许用这个值，任务书 B）：
+    四道读端闸（缺一条就不许用这个值，规格 B）：
       ① ``t_left`` 是 None / 缺键 / 非数字 → 跳过（**不是 0**）；``t_src`` 不是
          ``"server_clock"``、``t_period`` 不等于本帧 ``arena.period`` 同样作废
          —— 三个前置条件都在 :func:`_arena_t_left` 一处判，别在这里再写一份；
@@ -619,7 +619,7 @@ def _countdown_step(self, out: list[dict[str, Any]], frame: Frame, period: int |
       ③ 本局见过 ``overtime is True`` → 整局静音（``_countdown_locked``，换局才开）；
       ④ 换局由 ``_clear_derived`` 清账（基线 / 档位 / 锁 / 计数一起归零）。
 
-    档位口径（任务书 C）：看**当前值落在哪个档**，且必须比上一帧**变小**才开口 ——
+    档位口径（规格 C）：看**当前值落在哪个档**，且必须比上一帧**变小**才开口 ——
       ``>120`` 秒   → 还不说；
       ``(60,120]``  → ``countdown_2min``（"还有两分钟。"）；
       ``(30,60]``   → ``countdown_1min``（"还有一分钟。"）；
@@ -683,7 +683,7 @@ def _heat_step(
 
         {"max": 100.0, "value": <float>, "overheated": <bool>}
 
-    **为什么没有 80%/90% 预警**（用户 2026-11-22 亲口）：插件把文本推给猫娘 → 她真正
+    **为什么没有 80%/90% 预警**（作者 2026-11-22 亲口）：插件把文本推给猫娘 → 她真正
     用 TTS 说出来，链路实测**约 15 秒**；临界提示说出来时温度早就过了，纯废。所以话术
     是**状态陈述**（"炮管烫了"／"凉下来了"），不是"立刻停止"这种时限指令。
 
@@ -691,7 +691,7 @@ def _heat_step(
 
     * **A**：``overheated`` 由 falsy → truthy（**权威信号优先**）；``overheated``
       缺键/脏值时才回退数值判据 ``value >= 0.99 * max``（真机 17:49 就是撞到 100 触发）。
-    * **C**（v2.66 改判据，用户 2026-11-22 20:1x）：① 当前 ``overheated`` 为 falsy；
+    * **C**（v2.66 改判据，作者 2026-11-22 20:1x）：① 当前 ``overheated`` 为 falsy；
       ② 当前 ``value <= HEAT_COOLED_VALUE``（回到零附近）；③ **本轮峰值**
       ``_heat_peak_value >= HEAT_COOLED_PEAK_RATIO(50%) × max`` —— 这条是"值不值得说"的
       **唯一阀门**。⛔ **不再**要求"本局说过「烫了」"（``_heat_overheated_seen`` 只留作状态

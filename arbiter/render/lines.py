@@ -52,7 +52,7 @@ def _render_team_loss(
     return book.text(event_id, "many", n=n)
 
 
-# 单次伤害到这个量级才配一句"挨了一下狠的"（用户 2026-10-28 定的阈值：
+# 单次伤害到这个量级才配一句"挨了一下狠的"（作者 2026-10-28 定的阈值：
 # 300 太吵，被两门车轮流磨也够 300；500 才真是"一炮闷在脸上"）。
 BIG_HIT_DELTA = 500
 
@@ -69,7 +69,7 @@ def _render_you_hit(
     合规上这是最敏感的一句 —— 距离、来袭角度、攻击者、弹种一个都不能出现，
     所以这里只读 ``yaw`` / ``yaw_deg`` / ``hull_yaw`` / ``blocked`` 四个白名单键。
 
-    方位算法照抄 mod 仓 ``docs/HIT_DIRECTION.md 见设计文档``（v2.22 修掉旧版的参考系错误：
+    方位算法照抄 mod 仓 ``docs/HIT_DIRECTION.md #5``（v2.22 修掉旧版的参考系错误：
     旧版把**世界系敌→我**的 ``yaw_deg`` 当成"相对车体"，方位词是错的）。
 
     **硬闸**：``hull_yaw`` 或 ``yaw``（含 ``yaw_deg`` 兜底）任一缺失 / 非数字 / 为
@@ -137,7 +137,7 @@ def _render_damage(payload: dict[str, Any], event_seq: int = 0, *, book: PhraseB
 
     数值来源优先用写端给的绝对血量（v1.9 起 payload.health），拿不到才退回百分比。
     精度：千位以上只到百位、百位段只到十位 —— 血条一直在抖，念"一千八百三十四"
-    既拗口也没用（用户 2026-10-28 的口语习惯：多于一百说 X千X百，低于一百说剩个
+    既拗口也没用（作者 2026-10-28 的口语习惯：多于一百说 X千X百，低于一百说剩个
     方向盘）。
     """
     health = _as_number(payload.get("health"))

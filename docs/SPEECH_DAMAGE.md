@@ -61,7 +61,7 @@
 
 ### v2.36 开火序列（`you_fired`）：发 / 中 / 穿 三层
 
-骨架从「命中结果」换成「开火事实」（`docs/BURST_SPEECH.md` 见设计文档~见设计文档）：
+骨架从「命中结果」换成「开火事实」（`docs/BURST_SPEECH.md` §1~§3）：
 
 ```json
 {"fire_idx": 12, "gun": 1}
@@ -140,7 +140,7 @@ idle_bound = last_fired_at + max(short + margin_tier,   CLIP_AIM_K × aim_time +
 | 闸 | 判据 | 行为 |
 | --- | --- | --- |
 | **A 打空** | `clip_now == 0` 且本梭 ≥1 发 | 收口钉在 `empty_seen + EMPTY_GRACE_S(1.0s)`：命中比开火晚到（飞行 ~0.6s），立刻关窗口会让后到的 `you_shot` 走 `drop reason=no_fire_seq`、整梭最后几发的伤害丢掉。**例外**：首次看到打空那一刻 `pen + hit >= fired`（全落账）→ 立刻收口 `reason=empty_all_accounted` |
-| **B 没补完** | **非自动装填机**、`clip_now > 0` 且 `clip_eta > CLIP_PENDING_EPS_S(0.05)` | `pending_until = max(pending_until, min(now + clip_eta + margin, 首发 + cap_eff))` —— 子弹没进膛就不许收口；`pending_until` 只增不减，所以 `clip_eta` 归零后**再等 margin** 才收（`reason=clip_pending`）。⛔ 本梭上限 `cap_eff`（v2.44 起按本车算）仍是硬顶。auto-loader（`autoreloader=True`）补弹途中仍能开火，见设计文档 明确它**不走这道闸** |
+| **B 没补完** | **非自动装填机**、`clip_now > 0` 且 `clip_eta > CLIP_PENDING_EPS_S(0.05)` | `pending_until = max(pending_until, min(now + clip_eta + margin, 首发 + cap_eff))` —— 子弹没进膛就不许收口；`pending_until` 只增不减，所以 `clip_eta` 归零后**再等 margin** 才收（`reason=clip_pending`）。⛔ 本梭上限 `cap_eff`（v2.44 起按本车算）仍是硬顶。auto-loader（`autoreloader=True`）补弹途中仍能开火，§15 明确它**不走这道闸** |
 
 - 收口日志同一行补 `clip= eta= aim=`（每梭一条，绝不每帧刷）：
   `fire seq close … reason=clip_pending clip=1 eta=0.00 aim=?`。

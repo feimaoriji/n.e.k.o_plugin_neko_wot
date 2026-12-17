@@ -108,13 +108,13 @@ def _payload_for(event_id: str, base: dict) -> dict:
 
 # ===================================================================== B1
 # mod 事件 ``you_hit``（协议 v1.17；v1.44 起带 ``hull_yaw``）。
-# **v2.22 起方位按「相对车体」算**（mod 仓 ``docs/HIT_DIRECTION.md 见设计文档``），默认只分
+# **v2.22 起方位按「相对车体」算**（mod 仓 ``docs/HIT_DIRECTION.md §5``），默认只分
 # 前/侧/后三档（符号无关）；左右八格要显式打开 ``hit_direction_lr_enabled``。
 HULL_YAW = -1.5383
 
 
 def _hit_payload(rel_deg: float, **extra) -> dict:
-    """按 见设计文档 反算 ``yaw``：``rel = wrap_pi(yaw + π - hull_yaw)``。"""
+    """按 §5 反算 ``yaw``：``rel = wrap_pi(yaw + π - hull_yaw)``。"""
     yaw = arbiter_mod.wrap_pi(math.radians(rel_deg) + HULL_YAW - math.pi)
     payload: dict = {"yaw": yaw, "yaw_deg": math.degrees(yaw), "hull_yaw": HULL_YAW}
     payload.update(extra)
@@ -140,7 +140,7 @@ def test_you_hit_three_bands_by_default():
 
 
 def test_you_hit_eight_sectors_when_lr_is_enabled():
-    """打开左右八格：八格词照旧，但判定按 ``|rel_deg|`` 分段（见设计文档 边界表）。"""
+    """打开左右八格：八格词照旧，但判定按 ``|rel_deg|`` 分段（§5 边界表）。"""
     cases = {
         0.0: "正前方",
         40.0: "右前方",
@@ -472,7 +472,7 @@ def test_time_low_ignores_non_battle_periods():
 
 
 def test_time_low_is_silent_without_a_remaining_field():
-    """协议 见设计文档 的 arena 现在**没有**剩余时间字段：取不到就永远不发（不许猜）。"""
+    """协议 §2.2 的 arena 现在**没有**剩余时间字段：取不到就永远不发（不许猜）。"""
     arbiter = arbiter_mod.Arbiter(min_gap_s=0.0)
 
     # 真实的 arena 形状（2026-11-01 实机 state.json 原文）；period 3 = 战斗期，

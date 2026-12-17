@@ -1,6 +1,6 @@
 """v2.70：新增 ``you_fuze`` 话术（Vz.63P 引信换弹）。
 
-任务书（2026-11-24）口径，逐条落成用例：
+规格（2026-11-24）口径，逐条落成用例：
 
 | 约束 | 用例 |
 |---|---|
@@ -31,7 +31,7 @@ state_reader = _pkg.state_reader
 FUZE = arbiter_mod.FUZE_EVENT_ID
 DAMAGE_LINE = "引信换了，下一发更疼。"
 PEN_LINE = "上一发没穿，这发加穿深。"
-# 文案的**权威副本**：任务书表格逐字照抄（⛔ 不许在别处再抄一遍别的写法）。
+# 文案的**权威副本**：规格表格逐字照抄（⛔ 不许在别处再抄一遍别的写法）。
 EXPECTED_LINES = {"damage": (DAMAGE_LINE,), "pen": (PEN_LINE,)}
 
 
@@ -96,7 +96,7 @@ def test_pen_kind_says_the_exact_line():
         {},                              # 缺键
         {"kind": ""},                    # 空串
         {"kind": "armor"},               # 别的值
-        {"kind": "Damage"},              # 大小写变体**也不认**（严格按任务书）
+        {"kind": "Damage"},              # 大小写变体**也不认**（严格按规格）
         {"kind": " damage "},            # 带空格也不认（不做归一）
         {"kind": 5},                     # 数字
         {"kind": True},                  # 布尔（bool 是 int 子类，单独钉）

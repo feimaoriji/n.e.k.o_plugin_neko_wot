@@ -6,7 +6,7 @@
 v2.28（改动 5）：「装填」/「reload」已移出 ENEMY（属 JARGON 机械黑话，不判红），
 所以它们不再出现在本条放宽的边界样本里 —— 边界本身（真敌方情报）一个字没动。
 
-降级（协议 见设计文档）：``mode_kind != "standard"`` 或 ``enemy_total_known is not True`` 时
+降级（协议 §4.2）：``mode_kind != "standard"`` 或 ``enemy_total_known is not True`` 时
 敌方数字**根本不可用**（波次局会一直补人、未知局数不出来），那时只说我方存活，
 一个敌方数字都不出现。
 """
@@ -284,7 +284,7 @@ def test_derived_numbers_payload_carries_only_counts():
 
 
 def test_state_reader_reads_top_level_mode_kind(tmp_path):
-    """``mode_kind`` 是**顶层**键（协议 见设计文档）：拿不到队号时 team 是 null，它是唯一的线索。"""
+    """``mode_kind`` 是**顶层**键（协议 §4.2）：拿不到队号时 team 是 null，它是唯一的线索。"""
     path = tmp_path / "state.json"
     path.write_text(
         '{"schema": 1, "seq": 3, "ts": 1000.0, "status": "ok", "mode_kind": "wave", "team": null,'

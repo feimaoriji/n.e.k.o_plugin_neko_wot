@@ -673,7 +673,7 @@ __all__ = [
 LOGGER = logging.getLogger("neko_wot.arbiter")
 
 # v2.61：**游戏日界 = 本地 08:00**（写死常量，不做旋钮）。
-# 为什么不是 00:00（用户 2026-11-22 17:5x 当场拍板）：头天 18:39 → 次日 02:06 是
+# 为什么不是 00:00（作者 2026-11-22 17:5x 当场拍板）：头天 18:39 → 次日 02:06 是
 # **同一次连续会话**，零点切日会把这一场劈成两天 —— 于是真机 17:32 说出"今天第 22 局"，
 # 按 08:00 口径其实只打了 13 局。跨零点算同一场 = 先把时刻减掉 8 小时再取日期，
 # 见 :func:`_session_day`。
@@ -685,7 +685,7 @@ def preach_word_hits(text: str) -> frozenset[str]:
 
     v1.30 / US-005 的**唯一一次放宽**：先按 :func:`_mask_enemy_count_phrases` 把
     「敌方/敌人/对面 + 数量」整段挖掉再比词表 —— 双方人数在记分板/小地图上是
-    直接可见的（用户 2026-11-01 拍板），说"敌方还剩 3 个"不算泄密。
+    直接可见的（作者 2026-11-01 拍板），说"敌方还剩 3 个"不算泄密。
     ⛔ 吐出来的只是那一小段：`敌方` 后面**没有数字**、或者夹带了别的敌方词
     （位置/方位…）照旧判红。
 
@@ -774,7 +774,7 @@ class Cue(NamedTuple):
 # v2.28 起 mod v1.49 给了 ``drum`` / ``boost_ready``（见上面 :data:`DRUM_SHAPES` 那段），
 # 判据变成"边沿 + drum 事实分型"，于是这条闸**打开**；留着它是为了让排障时能一键
 # 回到 v2.27 的观感（三个 interrupt 档位一个候选都不生成），不去动话术表。
-# 2026-11-08 用户实机反馈：装填中断三档实战是噪音，暂时默认关闭（翻回 True 即恢复）。
+# 2026-11-08 作者实机反馈：装填中断三档实战是噪音，暂时默认关闭（翻回 True 即恢复）。
 RELOAD_DETAIL_FIRE_INTERRUPT_ENABLED = False
 
 # ---- v2.58：打断策略三档（面板可调；``interrupt_enabled`` 退化成它的派生值）----
@@ -792,7 +792,7 @@ DEFAULT_INTERRUPT_MODE = "critical"
 def resolve_interrupt_mode(interrupt_mode: object = None, interrupt_enabled: object = None) -> str:
     """``interrupt_mode`` 三档的**唯一解析口**（老键兼容也在这里）。
 
-    优先级（v2.58 任务书定死）：``interrupt_mode`` 显式且合法 > ``interrupt_enabled``
+    优先级（v2.58 规格定死）：``interrupt_mode`` 显式且合法 > ``interrupt_enabled``
     （``True``→``critical``、``False``→``off``）> 默认 ``critical``。
     认不出来的值一律落到下一级，最后兜底默认档 —— 和配置层"读不懂时按默认走"同一条规矩。
     """
@@ -895,7 +895,7 @@ class Arbiter:
         self.hit_direction_enabled = bool(hit_direction_enabled)
         self.hit_direction_lr_enabled = bool(hit_direction_lr_enabled)
         # ---- v2.23 / M3：倒计时（两个时间源的总开关）----
-        # ``countdown_enabled`` 一关，``time_low`` 也一起闭嘴（任务书 E："关掉 = 两个源
+        # ``countdown_enabled`` 一关，``time_low`` 也一起闭嘴（规格 E："关掉 = 两个源
         # 都不说倒计时"）。构造层默认**开**：``time_low`` 是 v2.4 起的既有行为，
         # 默认关等于把老功能一起藏起来，也会让几十条既有用例集体变哑。
         self.countdown_enabled = bool(countdown_enabled)
@@ -1138,7 +1138,7 @@ class Arbiter:
             base_cooldown.setdefault(derived_id, seconds)
         self._cooldown = base_cooldown
         self._arena: str | None = None
-        # 本帧的计数语义（顶层 ``mode_kind``，DATA_PROTOCOL 见设计文档）：同类冷却要看局模式
+        # 本帧的计数语义（顶层 ``mode_kind``，DATA_PROTOCOL #4.2）：同类冷却要看局模式
         # （frontline 的 30v30 复活局把队伍事件放宽到 25 秒）。每帧由 ``observe`` /
         # ``prime`` 更新 —— ``_type_ready`` 在 ``_pick`` 和队列补说两处都要用，拿不到 frame。
         # ``None`` = 老 mod 没有这个键 / 还没读到第一帧 → 一律按非 frontline 处理。
@@ -1197,7 +1197,7 @@ class Arbiter:
         # 可这一局的时钟已经走到头了 —— 必须有一把独立的锁把它合上，否则
         # "说了一次 → 归零 → 加时 → 又回到 60"会复活第二次（2026-11-01 验收）。
         self._time_low_locked = False
-        # ---- v2.23 / M3：倒计时的局内账本（**独立于 time_low 的那两把**，任务书 D）----
+        # ---- v2.23 / M3：倒计时的局内账本（**独立于 time_low 的那两把**，规格 D）----
         # ``_countdown_locked``：本局见过一次 ``overtime is True`` 就合上，只有换局能开。
         # ``_countdown_prev``：上一帧**可用**的 t_left（换局/启动为 None → 首帧只建基线）。
         # ``_countdown_band``：上一帧所在的档位（只在"进了一个新档"时打一行 drop，防刷屏）。
@@ -1276,7 +1276,7 @@ class Arbiter:
     def observe(self, frame: Frame | None, now: float) -> str | None:
         """返回这一帧该说的话；不说是常态，返回 ``None``。
 
-        判定顺序（v2.12 / US-003，任务书 G2 五步）。**一帧最多产出一条**，
+        判定顺序（v2.12 / US-003，规格 G2 五步）。**一帧最多产出一条**，
         任何路径都不会出现"说完一句接着补一句"：
 
         ① 收本帧候选（mod 事件 + 派生层）→ 过同类冷却 → 过每局额度；
@@ -1474,7 +1474,7 @@ class Arbiter:
                 event_id == RELOAD_DETAIL_EVENT_ID
                 and self._rendered_tier.get(RELOAD_DETAIL_EVENT_ID) == RELOAD_DETAIL_TIER_SWAP_QUICK
             )
-            # v2.52：**齐射搭车**（用户 2026-11-21 拍板）—— 齐射不许被模式切换吞掉：
+            # v2.52：**齐射搭车**（作者 2026-11-21 拍板）—— 齐射不许被模式切换吞掉：
             #   ① 反向让位：队列里还压着没出口的 ``mode_switched`` 一律作废
             #      （齐射是战果，旧提示不许占位；已经说出口的不追回）；
             #   ② 队列**空**时允许越过 ``min_gap_s`` 直接出口（它就是那句"刚刚发生"的事，
@@ -1844,7 +1844,7 @@ class Arbiter:
         # v2.58：说出口的那一条也要进决策流（面板「最近 12 条」的另一半）。
         self._emit_decision(event_id, level, "spoken", "", text, now)
         # v2.23 / M3：时间类句子在 `speak` 行末尾带 `src=time_left|t_left` ——
-        # "这句是谁供的数"必须能从日志直接看出来（任务书 D）。
+        # "这句是谁供的数"必须能从日志直接看出来（规格 D）。
         # v2.24：``suppressed`` 再补 ``hits=n spread=yes|no yaws=[...]``。
         # v2.27：``reload_detail`` 补 ``clip=已装/容量 eta=… src=clip_eta``。
         # v2.33：``you_shot`` 补 ``victim=… shots=n total=…``（burst 合并的判据）。
@@ -1967,7 +1967,7 @@ class Arbiter:
         )
 
     def _src_suffix(self, event_id: str) -> str:
-        """时间类句子在日志里要能看出**谁供的数**（任务书 D）。
+        """时间类句子在日志里要能看出**谁供的数**（规格 D）。
 
         只加在 ``time_low`` / ``countdown`` 上：``src=time_left`` = v1.27 的显式剩余秒
         （常规局），``src=t_left`` = v1.40 的推导值（前线局）。别的 id 一个字节都不多。
@@ -2141,7 +2141,7 @@ class Arbiter:
                 self._seen[key] = set()
                 while len(self._seen) > self._max_seen:
                     self._seen.popitem(last=False)
-            # 协议 见设计文档 读端义务（v1.30 / US-002）：``dup == 1`` 的 ``you_hit`` 是
+            # 协议 #5.1 读端义务（v1.30 / US-002）：``dup == 1`` 的 ``you_hit`` 是
             # **同一发炮弹**的多路投递 → 直接丢弃：不播报、不进受击样本环、
             # 不参与任何累计。seq 已经在上面登记过，所以它下一帧也不会复活。
             if _is_duplicate_hit(event):
@@ -2382,7 +2382,7 @@ class Arbiter:
         4. 距上一次**说出口**不足 :data:`MECH_BOOST_JITTER_S`（1.5 s）→ ``jitter(...)`` ——
            **这是唯一的间隔闸**；玩家每次按键都是独立意图，超过 1.5 s 的**同向状态**
            （两次 ``on`` / 两次 ``off``）**不再按 same_state 丢弃**（v2.68 修
-           BZ-75 第 2~6 次助推零播报；见设计文档 B1）；
+           BZ-75 第 2~6 次助推零播报；#29.47 B1）；
         5. 这一句本局已经说过 → ``repeated_text``（同一局同样文本不重复说）。
 
         ⛔ 不再按"状态没变"去重：限次火箭每次按键扣一次 ``uses_left``，文本本来就不同；
@@ -2445,7 +2445,7 @@ class Arbiter:
         ``_no_text_reason`` 打日志 —— 日志里是真实闸门名，不是含糊的 ``no_text``）：
 
         1. ``kind`` 不是 ``damage`` / ``pen``（缺键 / 别的字符串 / 数字 / 布尔）→
-           ``unknown_kind(...)``：**不播、不报错**（任务书 见设计文档），只留一行 drop；
+           ``unknown_kind(...)``：**不播、不报错**（规格 #1），只留一行 drop；
         2. 本局已经说满 :data:`FUZE_MAX_PER_BATTLE`（6）句 → ``fuze_cap``：静默丢弃，
            整局只打一行 ``fuze cap hit``（``_fuze_cap_logged`` 保证只一次）。
 
@@ -2455,7 +2455,7 @@ class Arbiter:
         """
         self._fuze_reason = None
         kind = payload.get("kind")
-        # 严格按任务书：只有 ``"damage"`` / ``"pen"`` 两个值认；大小写变体、带空格、
+        # 严格按规格：只有 ``"damage"`` / ``"pen"`` 两个值认；大小写变体、带空格、
         # 数字、布尔、缺键一律**不播不报错**（⛔ 不做大小写/去空格归一 —— "不是这两个值
         # 就忽略"是产品口径，宽松匹配等于替写端猜）。
         if not isinstance(kind, str) or kind not in FUZE_KINDS:
@@ -2478,7 +2478,7 @@ class Arbiter:
         ``_no_text_reason`` 打日志 —— 日志里是真实闸门名，不是含糊的 ``no_text``）：
 
         1. ``to`` 不是四个 subtype 之一（缺键 / 空串 / 别的字符串 / 数字 / 布尔）→
-           ``unknown_subtype(...)``：**不播、不报错**（任务书 见设计文档），只留一行 drop；
+           ``unknown_subtype(...)``：**不播、不报错**（规格 #1），只留一行 drop；
         2. ``from == to`` → ``same_subtype``：状态没变，说了等于复读，同样**不播不报错**；
         3. 本局已经说满 :data:`SHELL_PARAMS_MAX_PER_BATTLE`（6）句 → ``shell_params_cap``：
            静默丢弃，整局只打一行 ``shell_params cap hit``（``_shell_params_cap_logged``
@@ -2487,7 +2487,7 @@ class Arbiter:
         判据顺序把 ① ② 放在封顶之前：``from == to`` 这种"根本不该开口"的事件不许把
         封顶日志打出来（否则日志会指着一句本来就不该说的状态，误导排障）。
 
-        ⛔ 两个 subtype 都**原样比对**：大小写变体、带空格一律不认（任务书 见设计文档
+        ⛔ 两个 subtype 都**原样比对**：大小写变体、带空格一律不认（规格 #1
         "原样字符串，不要解释"）。⛔ 它们也不进任何台词 —— 只决定说哪一句。
         计数绑定在**说出口**（``_commit``）—— 被同类冷却 / 间隔 / 预算挡下的候选不烧
         额度（与 v2.55 低效整梭、v2.70 引信换弹同一口径）。
@@ -2495,7 +2495,7 @@ class Arbiter:
         self._shell_params_reason = None
         raw_to = payload.get("to")
         to = raw_to if isinstance(raw_to, str) else ""
-        # 严格按任务书：只有四个 subtype 认；空串 / 别的字符串 / 数字 / 布尔 / 缺键
+        # 严格按规格：只有四个 subtype 认；空串 / 别的字符串 / 数字 / 布尔 / 缺键
         # 一律**不播不报错**（⛔ 不做大小写/去空格归一 —— "其它值就忽略"是产品口径，
         # 宽松匹配等于替写端猜）。
         if to not in SHELL_PARAMS_SUBTYPES:
@@ -2832,7 +2832,7 @@ class Arbiter:
             self._numbers_flip_count += 1
         # ---- v2.55：低效整梭档的每局额度**只在说出口时**扣 ----
         # （候选只活一帧，被预算/同档顶掉的不许烧额度；与 ``_empty_clip_count`` 的
-        #   "渲染即计数"故意不同 —— 派单 见设计文档 明确要求绑在"说出口"上。）
+        #   "渲染即计数"故意不同 —— 派单 #2.4 明确要求绑在"说出口"上。）
         if tier in ("clip_low_pen", "clip_low_hit"):
             self._clip_low_eff_count += 1
         elif tier == "auto_all_ricochet":
@@ -3034,7 +3034,7 @@ class Arbiter:
         # 换局才把"时间告急"重新上膛（v2.10 / B5）：上一局说过、或者加时过，
         # 都不许把锁带进新一局（这里是**唯一**解锁点）。
         self._time_low_locked = False
-        # v2.23 / M3：倒计时那条链的账本同样只在换局/启动时清零（任务书 B4 / I）。
+        # v2.23 / M3：倒计时那条链的账本同样只在换局/启动时清零（规格 B4 / I）。
         self._countdown_locked = False
         self._countdown_prev = None
         self._countdown_band = None
@@ -3238,7 +3238,7 @@ class Arbiter:
         v2.24 / 被夹击判据：受击样本（:attr:`_hit_samples`）**只由 ``you_hit`` 记**
         —— 一次物理受击正好一条 ``you_hit``（``dup`` 闸已先挡掉重复投递），
         而 ``you_damaged`` 可能缺席（跳弹）、也可能晚一帧到，拿它记样本会把同一炮
-        数成两次。方向也从 ``you_hit`` 取（协议 见设计文档 的 ``yaw_deg``，缺了才用弧度的
+        数成两次。方向也从 ``you_hit`` 取（协议 #5.1 的 ``yaw_deg``，缺了才用弧度的
         ``yaw`` 换算成度）；``you_damaged`` 的 payload 上**根本没有**方向键，
         一个都不读。帧里同时有这两条时，只算**同一次受击**、只记一条样本。
         """
@@ -3314,9 +3314,9 @@ class Arbiter:
     def _render_salvo(self, payload: dict[str, Any]) -> str | None:
         """v2.52：蓄力齐射的一句话（**独立 id ``you_salvo``**）。
 
-        口径（用户 2026-11-21 拍板）：齐射命中 / 齐射空放都要播，短、口语、零数字。
+        口径（作者 2026-11-21 拍板）：齐射命中 / 齐射空放都要播，短、口语、零数字。
 
-        **v2.57 四档（用户 2026-11-22 拍板）** —— 下面 ①~⑤ 的顺序就是优先级：
+        **v2.57 四档（作者 2026-11-22 拍板）** —— 下面 ①~⑤ 的顺序就是优先级：
 
         ① ``hit`` 取不到 / 负数 → 沉默（宁可不说，不许把"不知道"念成"打空了"）；
         ② ``pen == 1`` 且（``fired >= 2`` 或 ``hit >= 2``）→ ``pen_partial``
@@ -3358,7 +3358,7 @@ class Arbiter:
     def _render_fire_burst(self, payload: dict[str, Any]) -> str | None:
         """v2.36：开火序列（发 / 中 / 穿）→ 一句整梭话术。
 
-        **计数口径（v2.45，用户 2026-11-15 21:3x：「计数口径必须改」）**::
+        **计数口径（v2.45，作者 2026-11-15 21:3x：「计数口径必须改」）**::
 
             发（fired） ⊇ 中（hit） ⊇ 穿（pen）        # 即 0 <= pen <= hit <= fired
             「中」= 命中总数（**含穿透**；打穿的那几发也算中）
@@ -3372,7 +3372,7 @@ class Arbiter:
         3 发穿透 / 653 伤害）旧口径说成「五发二中三穿」，现在必须是
         「**五发五中三穿，653。**」。
 
-        选档规则（BURST_SPEECH.md 见设计文档 的四种基本形，模板一律在 ``phrases.json``；
+        选档规则（BURST_SPEECH.md #6 的四种基本形，模板一律在 ``phrases.json``；
         条件里的"未穿"= ``hit − pen``，**不是**播报里的「中」）：
 
         ==================================  ==========================================
@@ -3397,7 +3397,7 @@ class Arbiter:
 
         ⛔ v2.40：我方"没打穿"只许取**我方键** ``you_shot.shot_blocked``。受击侧的
         ``you_hit.blocked_plain``（「没打穿你。」）是"敌方打我未穿"，一个字都不借过来 ——
-        主语一串，用户就会听成"我们没打穿"（2026-11-14 拍板拆键）；v2.43 起单发这一档
+        主语一串，作者就会听成"我们没打穿"（2026-11-14 拍板拆键）；v2.43 起单发这一档
         连播都不播了，键仍留在表里（供以后重新启用）。
 
         空梭分级（P12）：一局第 1 次调侃、第 2 次换陪伴、**第 3 次起闭嘴**。
@@ -3436,7 +3436,7 @@ class Arbiter:
             # ---- v2.55：机关炮整梭**全跳**单独一档（「一梭全跳了。」）----
             # 现行实现里 `pens == 0` + `total == 0` 会落到 `autocannon_no_damage` **一句都不说**
             # （2026-11-22 01:42:38 Vz.71 实测 fired=43 hit=32 pen=0 total=0 就是全静音）。
-            # 判据（派单 见设计文档）：pens == 0 且 hits >= 3 且 fired >= AUTO_ALL_RICOCHET_MIN_FIRED(10)。
+            # 判据（派单 #2.2）：pens == 0 且 hits >= 3 且 fired >= AUTO_ALL_RICOCHET_MIN_FIRED(10)。
             # `fired < 10` 的算点射，继续走原规则；`pens >= 1` 的机关炮维持 `clip_auto_total`，
             # 不做"低穿"细分（避免过度设计）。
             if (
@@ -3468,7 +3468,7 @@ class Arbiter:
             if pens >= 1 and total >= 1:
                 return self._say(YOU_SHOT_EVENT_ID, "single", dmg=total)
             if hits >= 1:
-                # v2.53（用户 2026-11-22 拍板）：恢复「没打穿他。」—— 但**弹夹/弹鼓车**
+                # v2.53（作者 2026-11-22 拍板）：恢复「没打穿他。」—— 但**弹夹/弹鼓车**
                 # 在爆发期间静默（一梭几发、逐发念"没打穿"就是噪音，这类车本来就该由
                 # 整梭模板说话）。判据只用 payload 里**开梭时定死**的 ``clip_capacity``：
                 # 容量 >= 2 静默；容量 == 1 / 缺键 / 脏值 → 照播（单管车、双管车的单发模式）。
@@ -3497,7 +3497,7 @@ class Arbiter:
             )
         # ---- v2.55：低效整梭单独一档（弹夹/弹鼓车；机关炮在上面的分支已经分流）----
         # 位置严格在 ``pens <= 0`` 之后：全跳/空梭已经有「全跳开了……」「这梭子白打了。」两句，
-        # 不许再叠一层（派单 见设计文档 第 8 步）。判据是**两个独立信号，任一成立**：
+        # 不许再叠一层（派单 #2.3 第 8 步）。判据是**两个独立信号，任一成立**（#2.1）：
         #   ① 击穿率低：hits >= 3 且 pens*3 <= hits（命中不少、穿得极少，≤1/3）
         #   ② 兑现率低：fired >= 3 且 pens*4 <= fired（开得不少、穿得极少，≤1/4）
         # 分档只看"命中算不算多"：hits*2 >= fired → 跳弹型，否则 → 打飞型。
@@ -3592,7 +3592,7 @@ class Arbiter:
                 # v2.75：``battle_start_average_enabled=False`` → **只跳过**
                 # ``vehicle_average`` / ``vehicle_battles`` 两档（账本 ``dmg`` 样本太少、
                 # 口径也与营地不同）；后面这条"今天第 N 局"的线（``day_vehicle_first`` /
-                # ``day_vehicle`` / ``day``）一个字都不动 —— 任务书硬要求。
+                # ``day_vehicle`` / ``day``）一个字都不动 —— 规格硬要求。
                 if (
                     self.battle_start_average_enabled
                     and vehicle
@@ -3652,7 +3652,7 @@ class Arbiter:
             return self._say("battle_start")
         if event_id == "you_killed":
             # v1.30 / US-003：先看特殊死因（殉爆 / 烧穿），再按"这一局第几个"分级。
-            # ⛔ 死因字段本轮写端**恒给 null**（协议 见设计文档，没有确凿来源）→ 读到 null
+            # ⛔ 死因字段本轮写端**恒给 null**（协议 #5.2，没有确凿来源）→ 读到 null
             # 就走普通档；绝不把"不知道"说成"不是被烧死的"（那是断言）。
             kills = self._kills
             if payload.get("was_ammo") is True:
@@ -3847,10 +3847,10 @@ class Arbiter:
         """结算话术：数据来源单一化 + 三档胜负 + 战报数字（v1.30 / US-001）。
 
         来源顺序：``state.result``（面板快照，本局最近一份）优先，``battle_end.payload``
-        （写端在结算那一刻的证词，协议 见设计文档 的 15 键）兜底。**两者矛盾以 state 为准**，
+        （写端在结算那一刻的证词，协议 #5.3 的 15 键）兜底。**两者矛盾以 state 为准**，
         只留一条 DEBUG 日志 —— 不吵，但也不悄悄吞掉矛盾。
 
-        胜负只有四个值（协议 见设计文档）：``win`` / ``lose`` / ``draw`` / ``unknown``。
+        胜负只有四个值（协议 #5.3）：``win`` / ``lose`` / ``draw`` / ``unknown``。
         ``unknown`` **绝不猜**：只说事实（击毁几台、打了多少伤害），输赢一个字不提。
         数字缺哪个就少说哪个 ——「击毁 0 台」和「不知道几台」是两件事。
         """
@@ -3972,7 +3972,7 @@ def _recap_tier(battle: Battle, average: tuple[float | None, int]) -> str | None
 
     **判据只许用结算数据**（``battle_end.payload`` 的 ``result/kills/dmg_dealt_total/``
     ``deaths/battle_seconds``，缺字段时允许同名字段从 ``state.result`` 兜底）+ 本机历史，
-    优先级严格按任务书 C1 的五档自上而下（第一条命中就返回）：
+    优先级严格按规格 C1 的五档自上而下（第一条命中就返回）：
 
     1. ``unknown`` → 不加任何分档句：事实由 ``battle_end.unknown`` + 战报数字负责
        （那一档的文案里**一个输/赢/胜/败字都没有**）；
@@ -4017,7 +4017,7 @@ def _pick_id(picks: dict[str, tuple[int, str, str]], level: str) -> str:
 def _you_shot_alpha_reason(payload: object) -> str | None:
     """v2.73：``you_shot`` 的**比例门槛**（全仓唯一判定点，在 ``_pick`` 渲染前调用）。
 
-    用户 2026-11-28 拍板（任务书 v2.73 §规则 2）::
+    作者 2026-11-28 拍板（规格 v2.73 #规则 2）::
 
         total >= round(0.3 × alpha)        # total = 这一梭的击穿伤害和
         alpha  = you_shot.payload.alpha    # None / 缺失 / 0 / 非数值 → 跳过本闸
@@ -4080,7 +4080,7 @@ def _allowed_payload(payload: object) -> dict[str, Any]:
 
 
 def _walking_device_parts(payload: dict[str, Any]) -> list[str]:
-    """``crits_devices`` → 只保留 ``track`` / ``wheel``（见设计文档b 的设备名原文）。
+    """``crits_devices`` → 只保留 ``track`` / ``wheel``（#5.1b 的设备名原文）。
 
     大小写/空格容错（``" Track "`` 也算），但**精确匹配**设备名：gun / turretRotator
     这类非行走机构一个都不收；空列表/缺键 → ``[]``（调用方闭嘴）。
@@ -4101,7 +4101,7 @@ def _walking_device_parts(payload: dict[str, Any]) -> list[str]:
 def _mech_opening_tier(frame: Frame) -> str | None:
     """``me.mech`` → 开场机制档位；空/认不出来 → ``None``（说通用开场句）。
 
-    ``me.mech`` 是固定 key 的 list（见设计文档 / mod v1.40 起；v2.21 起 25 类里有话术），
+    ``me.mech`` 是固定 key 的 list（#4.2 / mod v1.40 起；v2.21 起 25 类里有话术），
     多机制车只挑 :data:`MECH_OPENING_ORDER` 里第一个认识的 key，不拼接、不按车名猜。
     表外的 key（``fuze_setter`` 等）**一个字都不说** —— 返回 ``None`` 走通用开场句。
     """
@@ -4117,7 +4117,7 @@ def _mech_opening_tier(frame: Frame) -> str | None:
 
 
 def _is_duplicate_hit(event: dict[str, Any]) -> bool:
-    """``you_hit`` 的 ``dup == 1`` = 同一发炮弹的第二条投递（协议 见设计文档）。
+    """``you_hit`` 的 ``dup == 1`` = 同一发炮弹的第二条投递（协议 #5.1）。
 
     读端义务：**直接丢弃**——不播报、不进受击统计、不参与任何累计。写端已经做了
     250ms 同键去重（M2），这里是双保险：写端哪天真漏了一条，这边也不出声。
@@ -4146,7 +4146,7 @@ def _is_duplicate_hit(event: dict[str, Any]) -> bool:
 def _session_day(ts: float) -> date:
     """本地时间的"游戏日"：日界 = 本地 ``DAY_ROLLOVER_HOUR``（早上 08:00，v2.61）。
 
-    头天傍晚到次日凌晨的连续会话算**同一场**（用户 2026-11-22 拍板）：
+    头天傍晚到次日凌晨的连续会话算**同一场**（作者 2026-11-22 拍板）：
     ``00:30`` / ``01:30`` 这类凌晨局属于"昨天"，``08:00`` 之后的局才算新的一天。
     ``23:50`` 与次日 ``01:30`` 落在同一个游戏日里 —— 这就是"跨零点算同一场"。
 

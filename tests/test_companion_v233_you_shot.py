@@ -50,7 +50,7 @@ ARENA = "arena-v233"
 TEXT_FULL = "装满了。"
 _MISSING = object()
 
-# 话术口径（任务书）：单发 / 一梭
+# 话术口径（规格）：单发 / 一梭
 SINGLE_TEXT = "打了 {dmg}。"
 BURST_TEXT = "连中 {n} 发，打了 {total}。"
 

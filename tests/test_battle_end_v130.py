@@ -1,6 +1,6 @@
 """v1.30 / P2（US-001）：``battle_end`` 的 15 键战果 + 三档胜负 + 数据来源单一化。
 
-协议 见设计文档（M1 冻结）：payload 15 键 —— ``result`` / ``kills`` / ``dmg_dealt_total`` /
+协议 §5.3（M1 冻结）：payload 15 键 —— ``result`` / ``kills`` / ``dmg_dealt_total`` /
 ``ally_alive`` / ``ally_total`` / ``enemy_alive`` / ``enemy_total`` / ``battle_seconds`` /
 ``hits_taken`` / ``blocked_count`` / ``shots_fired`` / ``deaths`` / ``respawns`` /
 ``src`` / ``mode_kind``。``result`` 只有四个值：``win`` / ``lose`` / ``draw`` / ``unknown``。
@@ -24,7 +24,7 @@ state_reader = _pkg.state_reader
 
 
 def _payload(**overrides) -> dict:
-    """一份**完整**的 15 键 payload（协议 见设计文档 的形状）。"""
+    """一份**完整**的 15 键 payload（协议 §5.3 的形状）。"""
     base = {
         "result": "unknown",
         "kills": None,

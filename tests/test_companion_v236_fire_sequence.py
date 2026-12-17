@@ -1,6 +1,6 @@
 """v2.36：弹夹爆发播报改「开火序列」骨架（发 / 中 / 穿 三层）+ 弹鼓车双性格 + 空梭分级。
 
-依据：``docs/BURST_SPEECH.md``（拍板台账 P1~P13）与 v2.36 任务书。这一批用例守六件事：
+依据：``docs/BURST_SPEECH.md``（拍板台账 P1~P13）与 v2.36 规格。这一批用例守六件事：
 
 | 闸 | 用例 |
 |---|---|
@@ -11,7 +11,7 @@
 | d) 单发 you_shot 不占池子、整梭不被窗闸饿死 | ``test_d_single_shot_lines_never_eat_the_speech_pool`` |
 | e) 老 mod 没有 ``you_fired`` → 整条链退回 v2.35（脏 payload 只丢那一条） | ``test_e_old_mod_without_you_fired_keeps_the_v235_path`` |
 
-另加：三层话术四种基本形、命中归属、按本车放宽的窗口上限（v2.44）、装填降噪（弹夹车不再说"装满了"）。
+另加：三层话术四种基本形、命中归属（§3）、按本车放宽的窗口上限（v2.44）、装填降噪（弹夹车不再说"装满了"）。
 
 ⛔ 时钟一律由用例显式喂（仓库 ``tests/clock_guard.py`` 禁止替换 stdlib 时钟）。
 """
@@ -232,7 +232,7 @@ def test_c_empty_clip_three_levels():
 def test_d_single_shot_lines_never_eat_the_speech_pool():
     """单发 ``you_shot`` 不足 2 发**不占池子**；整梭**不被 30 秒窗闸饿死**。
 
-    反例（v2.33~v2.35，BURST_SPEECH.md 见设计文档 第五行）：值 1230 的整梭被
+    反例（v2.33~v2.35，BURST_SPEECH.md §1 第五行）：值 1230 的整梭被
     ``speech_burst(n=3/3,窗30s)`` 丢弃。这里把窗闸塞满，整梭照样要说出来。
     """
     d = _Drive(SOLO, speech_burst_max=2)
@@ -296,7 +296,7 @@ def test_d4_whole_burst_blocked_by_gap_is_queued_with_its_window_exemption():
 
     这是 4 元组队列（``event_id / text / expires / exempt_window``）的回归闸：
     补说那一刻窗里已经有 1 句（``speech_burst_max=1``），没有标记就会被
-    ``speech_burst`` 再饿死一次 —— 正是 见设计文档 第五行那个事故。
+    ``speech_burst`` 再饿死一次 —— 正是 §1 第五行那个事故。
     """
     d = _Drive(FAST, min_gap_s=2.0, speech_burst_max=1)
     assert d.step(0.0, [d._event("you_killed")]) is not None
@@ -329,7 +329,7 @@ def test_e_old_mod_without_you_fired_keeps_the_v235_path():
 
 # ============================================================ 三层话术四种基本形
 def test_five_fired_four_hit_one_pen_counts_hits_including_pen():
-    """见设计文档 模板：5 发 / 3 发未穿 + 1 发穿 → 「五发四中一穿，620。」（v2.45：中 = 命中总数)."""
+    """§6 模板：5 发 / 3 发未穿 + 1 发穿 → 「五发四中一穿，620。」（v2.45：中 = 命中总数)."""
     d = _Drive(WIDE)
     assert d.step(0.0, [d.fired()]) is None
     assert d.step(0.5, [d.shot(301, 0)]) is None
@@ -348,7 +348,7 @@ def test_five_fired_four_hit_one_pen_counts_hits_including_pen():
 
 
 def test_all_hit_no_pen_uses_the_all_ricochet_line():
-    """见设计文档：3 中 0 穿 → 「三中零穿，全跳开了……」"""
+    """§6：3 中 0 穿 → 「三中零穿，全跳开了……」"""
     d = _Drive(SLOW)
     for moment in (0.0, 2.5, 5.0):
         assert d.step(moment, [d.fired()]) is None
@@ -358,7 +358,7 @@ def test_all_hit_no_pen_uses_the_all_ricochet_line():
     assert d.step(6.1) == "三发三中零穿，全跳开了……"
 
 
-# ============================================================ 命中归属
+# ============================================================ 命中归属（§3）
 def test_hits_are_attributed_to_the_shot_whose_window_they_fall_in():
     """命中记到「本发到下一发之间」那一发头上（含飞行时间偏移）。"""
     d = _Drive(SLOW)
@@ -406,7 +406,7 @@ def test_the_soft_cap_is_widened_by_the_vehicle_clip_capacity():
 
 
 def test_default_window_parameters_are_the_ledger_values():
-    """见设计文档 参数表：``clip_margin = 0.6``（含瞄准期）；窗口上限 v2.44 起按本车算。
+    """§7 参数表：``clip_margin = 0.6``（含瞄准期）；窗口上限 v2.44 起按本车算。
 
     ``clip_burst_max_s = 10.0`` 与三个 ``clip_cap_*`` 各自的语义见 v2.44 用例。
     """
@@ -423,7 +423,7 @@ def test_default_window_parameters_are_the_ledger_values():
     assert (arb.clip_cap_k, arb.clip_cap_hard, arb.clip_cap_base) == (1.15, 30.0, 10.0)
 
 
-# ============================================================ 装填降噪
+# ============================================================ 装填降噪（§8）
 def _gun(clip_now, clip_size=3, *, autoreloader=False, reloading=True, **extra):
     gun = {
         "shell_type": "AP",

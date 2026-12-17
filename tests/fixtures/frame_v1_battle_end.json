@@ -5,9 +5,9 @@
   "mode": "battle_end",
   "arena_id": "1776691234-Ch71_WZ_219-0",
   "game_version": "2.4.1.0",
-  "player_id": 0,
+  "player_id": 7000000001,
   "me": {
-    "name": "玩家",
+    "name": "测试车长",
     "vehicle": "Ch71_WZ_219",
     "vehicle_name": "WZ-219",
     "tier": 10,
@@ -16,15 +16,8 @@
     "max_health": 2200,
     "health_ratio": 0.291,
     "alive": true,
-    "pos": [
-      512.0,
-      -88.25,
-      704.5
-    ],
-    "ammo": {
-      "ready": 0,
-      "total": 12
-    },
+    "pos": [512.0, -88.25, 704.5],
+    "ammo": {"ready": 0, "total": 12},
     "reload_ratio": 0.0,
     "crew": {
       "commander": true,

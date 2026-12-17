@@ -1,6 +1,6 @@
 """v1.30 / P3（US-003）：``you_killed`` 按"这一局第几个"分级 + 特殊死因档。
 
-写端 shape（协议 见设计文档，6 键）：``victim_id`` / ``victim_vehicle`` / ``dmg_dealt`` /
+写端 shape（协议 §5.2，6 键）：``victim_id`` / ``victim_vehicle`` / ``dmg_dealt`` /
 ``dmg_acc`` / ``was_fire`` / ``was_ammo`` —— **本轮 ``was_fire`` / ``was_ammo`` 恒为
 null**（拿不到确凿来源），所以：
 
@@ -19,7 +19,7 @@ state_reader = _pkg.state_reader
 
 
 def _payload(**overrides) -> dict:
-    """协议 见设计文档 的 6 键（本轮的取值：两个死因键恒 null）。"""
+    """协议 §5.2 的 6 键（本轮的取值：两个死因键恒 null）。"""
     base = {
         "victim_id": 3966133,
         "victim_vehicle": None,

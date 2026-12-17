@@ -1,6 +1,6 @@
 """v2.71：新增 ``you_shell_params`` 话术（Pz.70-120 校炮系统）。
 
-任务书（2026-11-28）口径，逐条落成用例：
+规格（2026-11-28）口径，逐条落成用例：
 
 | 约束 | 用例 |
 |---|---|
@@ -37,7 +37,7 @@ STRAIGHT_LINE = "切常规了，专打垂直装甲。"
 ANGLED_LINE = "校炮了，专打倾斜装甲。"
 SCREEN_LINE = "校炮了，能啃间隙装甲。"
 NOSCREEN_LINE = "切常规了，打不带间隙的。"
-# 文案的**权威副本**：任务书表格逐字照抄（⛔ 不许在别处再抄一遍别的写法）。
+# 文案的**权威副本**：规格表格逐字照抄（⛔ 不许在别处再抄一遍别的写法）。
 EXPECTED_LINES: dict[str, str] = {
     "straight_armor": STRAIGHT_LINE,
     "angled_armor": ANGLED_LINE,
@@ -120,7 +120,7 @@ def test_noscreen_render():
 
 
 def test_the_four_lines_are_the_shipped_four():
-    """四句必须**恰好**是任务书那四句：少一句 / 多一句 / 换一句都算改台词。"""
+    """四句必须**恰好**是规格那四句：少一句 / 多一句 / 换一句都算改台词。"""
     assert arbiter_mod.SHELL_PARAMS_SUBTYPES == ("straight_armor", "angled_armor", "screen", "noscreen")
     assert phrases_mod.DEFAULT_PHRASES[SHELL] == {
         subtype: (line,) for subtype, line in EXPECTED_LINES.items()
@@ -132,9 +132,9 @@ def test_the_four_lines_are_the_shipped_four():
     "payload",
     [
         {},                              # 缺键
-        {"to": ""},                      # 空串（任务书明写：忽略）
+        {"to": ""},                      # 空串（规格明写：忽略）
         {"to": "armor"},                 # 别的值
-        {"to": "Screen"},                # 大小写变体**也不认**（严格按任务书：原样字符串）
+        {"to": "Screen"},                # 大小写变体**也不认**（严格按规格：原样字符串）
         {"to": " screen "},              # 带空格也不认（不做归一）
         {"to": "straight"},              # 前缀不算
         {"to": 5},                       # 数字
@@ -279,7 +279,7 @@ def test_cap_only_counts_spoken_lines():
 # ============================================================ ⑥ 优先级 / 队列语义
 def test_priority_level_and_cooldown_match_the_contract():
     assert arbiter_mod.EVENT_LEVELS[SHELL] == arbiter_mod.LEVEL_WARNING
-    # 任务书 见设计文档：放在模式切换那一档（与 mech_switch / mode_switched 同级）
+    # 规格 §2：放在模式切换那一档（与 mech_switch / mode_switched 同级）
     assert arbiter_mod.PRIORITY[SHELL] == 15
     assert arbiter_mod.PRIORITY[SHELL] == arbiter_mod.PRIORITY["mode_switched"]
     assert arbiter_mod.PRIORITY[SHELL] == arbiter_mod.PRIORITY["mech_boost"]

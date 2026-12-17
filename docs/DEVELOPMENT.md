@@ -9,7 +9,7 @@
 复绿」的实测记录、以及三道机闸的贴屏输出，全部结在
 [`GATE_MATRIX.md`](GATE_MATRIX.md) —— 判断"某个功能有没有闸"先看那一页。
 v2.12 新立的六处闸（分级表 / 打断开关 / `idle_fill` 闸 / `info_channel` / verbatim 出声 /
-priority 降级）在同页的「v2.12」一节：见设计文档 的改动矩阵已由 US-006 填实（6 处真实打红 + 还原
+priority 降级）在同页的「v2.12」一节：§7.2 的改动矩阵已由 US-006 填实（6 处真实打红 + 还原
 MD5 留证），其余行是否实测以表内「注 ①」的标注为准。
 
 在本目录下：
@@ -31,7 +31,7 @@ ruff check --ignore-noqa --isolated --no-respect-gitignore --target-version py31
 
 打包闸在宿主仓根（`N.E.K.O/`）跑，见下方 Development 一节的 CLI 命令；
 产物里 `payload/plugins/neko_wot/data/phrases.json` 必须与源文件逐字节相同
-（大小/MD5 记在 `docs/GATE_MATRIX.md` 见设计文档）。
+（大小/MD5 记在 `docs/GATE_MATRIX.md` §5.3）。
 
 ## Development
 
@@ -119,6 +119,8 @@ before publishing it.
 
 生成された `.github/workflows/release.yml` がプラグインパッケージをビルドして
 アップロードし、Market はその Release を独立検証してから公開します。
+
+> 市场提交发布的完整步骤（`.neko-plugin` 资产硬要求、从 tag 构建、稳定版发布）见 [RELEASING.md](./RELEASING.md)。
 
 ## Entry
 

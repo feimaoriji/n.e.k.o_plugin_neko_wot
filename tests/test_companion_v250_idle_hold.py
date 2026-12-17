@@ -175,7 +175,7 @@ def test_idle_company_line_anchors_the_speaker_without_a_hardcoded_self_name():
     line = phrases_mod.DEFAULT_PHRASES["idle_company"]["default"][0]
 
     assert "{MASTER_NAME}" in line
-    # v2.68（见设计文档-C7）：先喊他、再用第三人称报角色名；角色名必须走宿主占位符，
+    # v2.68（§29.62-C7）：先喊他、再用第三人称报角色名；角色名必须走宿主占位符，
     # 插件侧不许硬编码"本插件/玩家"这类自称。
     assert "{LANLAN_NAME}" in line
     assert "在呢" in line

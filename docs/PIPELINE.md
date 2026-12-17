@@ -18,7 +18,7 @@
 > `Arbiter` 内部的 `_queue`（类型是 `deque[tuple[str, str, float]]`）+
 > `_enqueue` / `_queued_ready` / `_take` / `_purge_expired` / `_discard` / `_clear_queue`，
 > 外层再叠一道**宿主**的 `coalesce_key` 顶替。测试文件名是 `tests/test_announce_queue.py`，
-> 但它测的是 `_queue`（见 见设计文档）。
+> 但它测的是 `_queue`（见 §4）。
 
 ## 目录
 
@@ -67,7 +67,7 @@
 | 输入 | `path`、`stale_seconds`、`prev_seq`、`now` |
 | 输出 | `Frame`（`status` + 解析后的字段；`status != ok` 时其它字段只用于排障） |
 | 硬规矩 | **任何异常都变成 `Frame`，不许往外抛**（`read_state_file` docstring 就是这句） |
-| 失败模式 | 见 见设计文档 的七状态表；全部**不抛异常** |
+| 失败模式 | 见 §2 的七状态表；全部**不抛异常** |
 | 锚点 | `read_state_file`、`Frame`、`_looks_truncated`、`resolve_state_path` |
 
 ### L2 —— detectors（`Arbiter._derive`）→ 合成事件
@@ -87,7 +87,7 @@
 | 输入 | `all_fresh`（mod 事件 + 合成事件）+ `frame` + `now` |
 | 输出 | 一句话（或 `None`），以及只读快照 `last_cue`（`Cue(event_id, level, text, priority)`） |
 | 硬规矩 | **一帧最多一条**；所有出口都走 `_announce`（直发 / 插队 / 队列补说） |
-| 失败模式 | 各种 `drop` + `reason=`（完整清单见 `ARCH_ARBITER.md` 见设计文档） |
+| 失败模式 | 各种 `drop` + `reason=`（完整清单见 `ARCH_ARBITER.md` §6） |
 | 锚点 | `observe`、`_pick`、`_announce`、`last_cue`、`Cue` |
 
 ### L4 —— announce_queue（= `_queue` + 宿主 coalesce）
@@ -457,7 +457,7 @@ git grep -n -- "<锚点>"          # 不关心文件时
 | 调用签名 | **29** | `(` 前的部分在源码里（`_enqueue(` / `_poll_once(` / `push_message(` …），括号内是示意实参 |
 | 赋值/常量示意 | **2** | `X =` 前缀在源码里 |
 | 日志/格式示意 | **2** | `…` 前的前缀在源码里 |
-| 明示非符号术语 | **1** | `announce_queue`：见设计文档 开头已写明本仓没有这个符号，只作外部叫法引用 |
+| 明示非符号术语 | **1** | `announce_queue`：§4 开头已写明本仓没有这个符号，只作外部叫法引用 |
 
 git grep 抽样复核（与 `ARCH_ARBITER.md` 同一批 18 个代表锚点，18/18 命中、0 未命中）。
 

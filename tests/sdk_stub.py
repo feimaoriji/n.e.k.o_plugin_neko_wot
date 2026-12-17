@@ -17,6 +17,7 @@ import importlib
 import importlib.util
 import logging
 import sys
+import tempfile
 import types
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -288,6 +289,17 @@ class StubPluginBase:
         self.config = _StubConfig(ctx)
         self.logger = ctx.logger
 
+    def data_path(self, *parts: str) -> Path:
+        """``NekoPluginBase.data_path`` 的替身：假宿主给一个临时数据目录。
+
+        真 SDK 是 ``<运行时数据根>/plugins/<plugin_id>/data``；桩不写用户目录，
+        落在 ``tmp_path`` 风格的临时根下（``FakeHostCtx.data_root`` 可指定），
+        需要断言的用例用 ``host.data_root = ...`` 换到自己的目录。
+        """
+        base = Path(getattr(self.ctx, "data_root", None) or (Path(tempfile.gettempdir()) / "neko_wot_stub_data"))
+        base = base / "plugins" / str(getattr(self.ctx, "plugin_id", "plugin")) / "data"
+        return base.joinpath(*parts) if parts else base
+
     def push_message(
         self,
         *,
@@ -393,6 +405,8 @@ class FakeHostCtx:
         self.images = None
         self.models = None
         self.config_payload: dict[str, Any] = {"neko_wot": dict(section or {})}
+        #: ``StubPluginBase.data_path`` 的根（用例可换成 ``tmp_path``，默认系统临时目录）。
+        self.data_root: Path | None = None
         self.pushed: list[dict[str, Any]] = []
         self.status: dict[str, Any] = {}
         self._effective_config: dict[str, Any] = {

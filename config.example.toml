@@ -8,6 +8,24 @@ auto_start = false
 dry_run = true
 # 留空 = %LOCALAPPDATA%\WoT_Copilot\state.json
 state_path = ""
+# 游戏根目录（阶段 1 新增；面板「mod 安装」页的「填入游戏目录」写的就是它）。
+# 留空（默认）= 不指定，由插件按「启动器配置 → 注册表 → 盘符扫描 → 常见路径」自动找。
+# 自动找不准时（移动硬盘 / 绿色版 / 国服与外服两个客户端）填在这里，例如：
+#   wot_game_dir = "D:\\Games\\World_of_Tanks"
+# 只用来**读** version.xml 与 res_mods 目录结构：不写游戏目录、不启动游戏、不联网。
+# 脏值（不是字符串 / 只有空白）一律当空串处理，不会让插件起不来。
+wot_game_dir = ""
+# v2.80：找不到游戏时是否扫描本地固定盘的常见目录（最多 0.8 秒、每个目录最多 2000 项）。
+# 关掉（false）= 只查配置 / 启动器 preferences.xml / 注册表，面板不再为扫描多等。
+auto_scan = true
+# 阶段 2：打开面板「mod 安装」页时，是否**自动查一次**有没有新版（只查不装）。
+# true（默认）= 读发布源的版本索引（GitHub 一步 / Gitee 两步，每个响应 ≤256 KB），
+#   有新版就在卡片顶部显示「发现新版 vX」；不下载发布包、不写游戏目录、不装任何东西。
+# false = 一个请求都不发（手动点「检查更新」照常可用）。
+mod_auto_check = true
+# 阶段 2：mod 发布源渠道。"auto"（默认）= 先 Gitee 再 GitHub，谁通就用谁；
+# "gitee" / "github" = 只认那一个源（那个源挂了就检查失败）。写错 / 留空一律回落 auto。
+mod_channel = "auto"
 # tick（1s）内的采样间隔。mod 是 4Hz 写、写完即清事件，采得太慢会丢击杀。
 poll_interval_s = 0.25
 # ts 超过这个秒数没更新，就当"游戏没在跑"。
@@ -53,7 +71,7 @@ idle_fill_s = 10.0
 # 写错/留空/不是字符串 → 一律回落到 voice，不会让插件起不来。
 info_channel = "voice"
 # 队伍事件（v1.30）：队友击杀 / 队友阵亡要不要出声。
-#   false（默认）= 一句都不说：击杀播报只聚焦**你自己**的战果（用户 2026-11-01 点名，
+#   false（默认）= 一句都不说：击杀播报只聚焦**你自己**的战果（作者 2026-11-01 点名，
 #                  那一局 15 次队友击杀全播了，太吵）。
 #   true          = 只按 info 档（最低档）报一句，不抢阵亡/结算/残血那些话的位置。
 # 判据不变（还是看 team 里的存活计数变化），变的只是"说不说 + 哪一档"。
@@ -152,7 +170,7 @@ mech_opening_enabled = true
 mech_switch_enabled = true
 
 # ── v2.22 / M1：受击方位（相对车体；默认只说前/侧/后）──
-# 方位算法照 mod 仓 docs/HIT_DIRECTION.md 见设计文档 的官方公式（v2.22 修掉旧版的参考系错误）：
+# 方位算法照 mod 仓 docs/HIT_DIRECTION.md #5 的官方公式（v2.22 修掉旧版的参考系错误）：
 #   rel_deg = degrees(wrap_pi(yaw + pi - hull_yaw))     # 0=正前, +90=右, ±180=后
 # ⛔ you_hit.hull_yaw 或 you_hit.yaw（含 yaw_deg 兜底）缺一个 → 只说“挨了一下”，
 #    一个方位词都不说（不拿 0 顶替、不拿上一帧顶替、不猜）。
@@ -168,7 +186,7 @@ hit_direction_enabled = true
 hit_direction_lr_enabled = true
 
 # ── v2.23 / M3：前线 / 整局倒计时 ──
-# 时间源是**三级、取到就停**（协议 见设计文档）：
+# 时间源是**三级、取到就停**（协议 #2.2）：
 #   ① arena.time_left   显式剩余秒（mod v1.27；常规 15 分钟局）→ 行为与 v2.22 一字不差：
 #                        只在 ≤60 秒说一次“时间不多了。”（不新增 120/30 档）。
 #   ② arena.t_left      mod v1.40 的**推导值**（前线局：那个键根本没有 time_left）。

@@ -75,7 +75,7 @@ def _event(seq: int, payload: dict):
 
 
 def _hit_payload(rel_deg: float) -> dict:
-    """按 HIT_DIRECTION 见设计文档 反算：``rel = wrap(yaw + pi - hull)``。"""
+    """按 HIT_DIRECTION §5 反算：``rel = wrap(yaw + pi - hull)``。"""
     hull = -1.5383
     yaw = arbiter_mod.wrap_pi(math.radians(float(rel_deg)) + hull - math.pi)
     return {"yaw": yaw, "yaw_deg": math.degrees(yaw), "hull_yaw": hull}

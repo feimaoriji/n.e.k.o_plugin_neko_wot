@@ -25,7 +25,7 @@ mod v1.48 定稿 ``me.gun``（2026-11-08 14:17–14:19 回放 Rhino，全部实�
 ``clip_eta``；它读不到就**不报时间**（宁缺勿错，⛔ 绝不拿 ``next_eta`` 顶替）。
 普通单发车（``clip_size`` 为 1 / None 且不是自动装填机）照旧用 ``next_eta``。
 
-本文件逐条覆盖任务书 见设计文档：
+本文件逐条覆盖规格 §2.5：
 
 1. ``autoreloader`` 车播报里的时间量是 ``clip_eta``（13.9），**绝不**出现 ``next_eta``（3.6）；
 2. ``clip_eta`` 读不到（含脏值）→ 不报时间；
@@ -145,7 +145,7 @@ def _state(**fields):
 def test_autoreloader_next_round_time_is_clip_eta_and_never_next_eta():
     """``clip_now 3→2→1`` 时说"最后一发"，行里的时间量必须是 ``clip_eta=13.9``。
 
-    真值来自任务书 见设计文档 的 14:18:15 那一行：``clip=1/3 next=3.6 clipeta=13.9`` ——
+    真值来自规格 §1.1 的 14:18:15 那一行：``clip=1/3 next=3.6 clipeta=13.9`` ——
     枪机还剩 3.6s，但**下一发补进弹夹**还要 13.9s。播报只许用后者。
     """
     arb, log = _arb()
@@ -290,7 +290,7 @@ def test_single_shot_car_stays_silent_in_the_m4_block():
     ],
 )
 def test_drum_switch_follows_the_documented_rule(autoreloader, clip_size, expected):
-    """弹夹车判据 = ``autoreloader is True`` **或** ``clip_size >= 2``（任务书 见设计文档）。"""
+    """弹夹车判据 = ``autoreloader is True`` **或** ``clip_size >= 2``（规格 §2.2）。"""
     state = _state(autoreloader=autoreloader, clip_size=clip_size)
     assert state.drum is expected, (autoreloader, clip_size)
     assert state.eta_src == ("clip_eta" if expected else "next_eta")

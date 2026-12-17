@@ -55,14 +55,14 @@
                     │ ② _consume(events)   去重 / dup / 数击杀      │  drop … reason=seen(seq=N)
                     │ ③ _absorb_shots      收 you_shot 进 burst     │  drop you_shot reason=bad_payload(…)
                     │ ④ _absorb_hits       采受击样本（方向/血量）  │  （无丢弃，只记样本）
-                    │ ⑤ _derive            14 个 detector → 派生    │  见 见设计文档 的 trace / quota 行
+                    │ ⑤ _derive            14 个 detector → 派生    │  见 §6 的 trace / quota 行
                     │ ⑥ _note_history      只在 start/end 两帧碰盘  │  （失败只 WARN）
                     │ ⑦ 无候选且队列空 → return None（安静帧）      │  一行都不打
                     └───────────────────┬──────────────────────────┘
                                         ▼
                     ┌──────────────────────────────────────────────┐
                     │ ⑧ _pick：每档留 PRIORITY 最高的一条           │  team_events_off /
-                    │    （内部 10 道过滤，见 见设计文档）                 │  type_cooldown / no_text /
+                    │    （内部 10 道过滤，见 §2.2）                 │  type_cooldown / no_text /
                     │                                               │  forbidden_text / …
                     └───────────────────┬──────────────────────────┘
                                         ▼
@@ -102,7 +102,7 @@
 | ③' | v2.36：本局见过 `you_fired` 时，`you_shot` 只做计数（`dmg==0` 记"中"），不再开窗口 | —（没有候选） |
 | ⑤ | 各 detector 的边沿没成立 / 字段缺失 / 开关关 / 不在战斗 | 本帧不产候选（多数**无日志**，`reload_detail` 另有 trace） |
 | ⑦ | `not all_fresh and not self._queue` | `return None`，**一行都不打**（省日志的关键） |
-| ⑧ | 8 道过滤任意一条 | 每道都有自己的 `reason` |
+| ⑧ | 8 道过滤任意一条（§2.2） | 每道都有自己的 `reason` |
 | ⑨ | 单局总量用完 / 30 秒窗满 | `speech_budget(…)` / `speech_burst(…)`；低档再记 `level_lost_to_` |
 | ⑩ | 队列空 / `_gap_ready` 假 / 候选的同类冷却未过 | 本帧不说，等下一帧 |
 | ⑪ | 死后静默窗内（`battle_end` 除外）/ 预算二次检查 | `death_quiet(剩x.xs)` / `speech_budget(…)` |
@@ -131,14 +131,14 @@
    按 `victim_id` 进 burst 缓存（`BURST_GAP_S` 静默判一梭打完）。原始 `{victim_id, dmg}` **永不直接渲染**。
 7. **采受击样本**：`self._absorb_hits(fresh, now)` —— 一帧最多记一条样本（`you_hit` 驱动），
    给 `suppressed` 和被夹击判据用；必须在 `_derive` 之前，因为要用"这一下之前"的 `_prev_health`。
-8. **派生**：`derived = self._derive(frame, now)` —— 14 个 detector，见 `PIPELINE.md` 见设计文档。
+8. **派生**：`derived = self._derive(frame, now)` —— 14 个 detector，见 `PIPELINE.md` §3。
 9. **战绩账本**：`self._note_history(all_fresh, frame, now)` —— 只在 `battle_start` / `battle_end`
    两帧读盘/写盘（`_history_read` / `_append_history`），失败只 WARN，不影响播报。
 10. **安静帧早退**：`if not all_fresh and not self._queue:` → `return None`。
     ⚠️ 这一条在 `_derive` **之后**，所以 `_derive` 内部的日志（`reload trace:`、
     `countdown_locked(…)`、`quota_used`、`drum_full_not_topped_up(…)`）在安静帧**照打** ——
     "安静帧一个字都不打"只对第 11 步之后的 `arbiter:` / `drop` / `speak` 行成立。
-11. **选人**：`picks = self._pick(all_fresh, frame, now)` → 见 见设计文档；随后按档做预算摘档
+11. **选人**：`picks = self._pick(all_fresh, frame, now)` → 见 §2.2；随后按档做预算摘档
     （`_budget_allows`），再排 winner（`next(level for level in LEVELS if level in picks)`）。
 12. **出口分支**（顺序即优先级）：
     - `critical` 有 → `interrupt_enabled` 假：`_log_drop(event_id, "interrupt_off", tail=" -> enqueued")`
@@ -183,7 +183,7 @@
 1. **死后静默窗**：`quiet = self._death_quiet_reason(now)`；非 None 且
    `event_id not in DEATH_QUIET_BYPASS`（= 只有 `battle_end` 放行）→ `_log_drop(event_id, quiet)` + `return None`。
 2. **预算二次检查**：`_budget_allows(level, now)` 假 → `_budget_dropped += 1` + `_log_drop` + `return None`。
-   （第一次检查在 见设计文档 第 11 步；`_enqueue` 故意**不**做第三次，见它的 docstring。）
+   （第一次检查在 §2.1 第 11 步；`_enqueue` 故意**不**做第三次，见它的 docstring。）
 3. **记账 + 出口**：`_commit(event_id, now, text)` → `_budget_record(now)` →
    `_log('speak %s level=%s text="%s"…')` → 更新 `last_cue`（`Cue(event_id, level, text, LEVEL_PRIORITY[level])`）
    → 返回 `text`。
@@ -376,7 +376,7 @@ cap_eff = min(clip_cap_hard, max(clip_cap_base, 短装填 × 弹夹容量 × cli
 * 闸 B 没补完（**非自动装填机**、`clip_now > 0` 且 `clip_eta > CLIP_PENDING_EPS_S`）→
   `pending_until = max(pending_until, min(now + clip_eta + margin, 首发 + cap_eff))`
   （只增不减，`clip_eta` 归零后还要等 margin 才收；⛔ 本梭上限 `cap_eff` 仍是硬顶）。auto-loader
-  补弹途中仍能开火，见设计文档 明确不走这道闸；
+  补弹途中仍能开火，§15 明确不走这道闸；
 * 读不到 `me.gun` / `clip_now` → 两道闸都不触发 = v2.41 行为；收口日志补 `clip= eta= aim=`。
 
 > 数据表 `data/vehicle_clip_params.json` 自 v2.42 起每台车带 `aim_time_s`（客户端
@@ -384,7 +384,7 @@ cap_eff = min(clip_cap_hard, max(clip_cap_base, 短装填 × 弹夹容量 × cli
 
 > ⛔ `ClipBurstWindow`（老 mod 回退路径）**故意**保持固定 `clip_burst_margin_s`，不接
 > `fire_margin_for` 分档；2026-11-10 用户拍板维持 0.6，属已知且有意的差异，详见
-> `BURST_SPEECH.md 见设计文档`。v2.44 的上限同理：它仍用绝对 `clip_burst_max_s = 10.0`，
+> `BURST_SPEECH.md §7`。v2.44 的上限同理：它仍用绝对 `clip_burst_max_s = 10.0`，
 > 不跟着按容量放宽 —— 一处放宽、一处不放宽看着别扭，但"老路径口径维持原样"是同一条拍板。
 
 窗口内的 `you_shot` **不产候选**；但 v2.35 **不再给其它事件加窗口闸**：
@@ -406,7 +406,7 @@ cap_eff = min(clip_cap_hard, max(clip_cap_base, 短装填 × 弹夹容量 × cli
 | 条件 | 走向 |
 |---|---|
 | 本局见过**合法** `you_fired`（`_fire_seen` 翻真） | `FireSequence` 开火序列：一梭 = 一串 `you_fired`；`you_shot` 只做**计数**（`dmg>0` 穿 / `dmg==0` 命中未穿，见 `_absorb_shot_results`）。出口是一条带 `fire_burst` 的派生 `you_shot`，由 `_render_fire_burst` 选「四穿三 / 五发四中一穿 / 五发五中零穿 / 四发全飞」。**v2.45：汇总的「中」= 命中总数（含穿透）**（`hit = 未穿 + 穿`，`穿 ⊆ 中 ⊆ 发`；违反不变量 → `bad_count_invariant` 不播） |
-| 没有合法 `you_fired`（老 mod / 字段脏 / 换局后没再发） | **完全维持 见设计文档**：`ClipBurstWindow` + `BURST_GAP_S` 逐发合并，一个字节都不动 |
+| 没有合法 `you_fired`（老 mod / 字段脏 / 换局后没再发） | **完全维持 §3.6**：`ClipBurstWindow` + `BURST_GAP_S` 逐发合并，一个字节都不动 |
 
 三条容易踩的：
 
@@ -453,7 +453,7 @@ cap_eff = min(clip_cap_hard, max(clip_cap_base, 短装填 × 弹夹容量 × cli
 - `0.0` 的语义是"不做时间防抖"（`_type_ready` 恒真），只给"身份唯一、绝不许丢"或
   "另有防抖"的 id 用：`you_died`（身份闸 `deaths`）、`team_numbers`（`_numbers_should_speak`）、
   `idle_company`（`_deep_used` 锁）、`reload_detail`（八档共用冷却）—— `you_shot` v2.73 起是
-  **20 秒**，不再属于这一类（它另有一道比例门槛，见 见设计文档）。
+  **20 秒**，不再属于这一类（它另有一道比例门槛，见 §3.5）。
 - 运行时改写只有一处：`_effective_cooldown` —— 前线模式（`_is_frontline(self._mode_kind)`）下
   `TEAM_EVENT_IDS` 放宽到 `FRONTLINE_TEAM_COOLDOWN_S = 25.0`；其它模式/老 mod 一律走原表。
 
@@ -512,7 +512,7 @@ cap_eff = min(clip_cap_hard, max(clip_cap_base, 短装填 × 弹夹容量 × cli
 | 连败/连胜关怀 | `_care_used` + `STREAK_COOLDOWN_S` | 每局 1 次 + 同类 30 分钟 | `_streak_care` |
 | 装填细分 | **无单局上限**（v2.30 取消） | — | 只有八档共用 10 秒冷却 |
 
-### 4.5 队列的两道上限（详见 `PIPELINE.md` 见设计文档）
+### 4.5 队列的两道上限（详见 `PIPELINE.md` §4）
 
 | 项 | 名字 | 值 |
 |---|---|---|
@@ -669,7 +669,7 @@ git grep -n "reload trace" -- arbiter.py  # 表 C 的 8 个 reason
 | 3 | `poll_interval_s` | `0.25` | `wot_poll` 的 tick 内采样间隔 | 越大越容易漏事件（写端 events 是滑动窗口） |
 | 4 | `stale_seconds` | `5.0` | `read_state_file` 的 `STATUS_STALE` 判据 | 调大 = 容忍更旧的数据；不会让插件说话变多 |
 | 5 | `min_gap_s` | `2.0` | `_gap_ready`（warning/info 两条路 + 队列补说） | `0` = 不限间隔（critical 本来就不看它） |
-| 6 | `output_mode` | `"verbatim"` | `_speak` 的通道选择 | 见 `PIPELINE.md` 见设计文档；不是布尔，只能改值 |
+| 6 | `output_mode` | `"verbatim"` | `_speak` 的通道选择 | 见 `PIPELINE.md` §6；不是布尔，只能改值 |
 | 7 | `interrupt_enabled` | `True` | `observe` critical 分支 + `_resolve_priority` + metadata 的 `interrupt_pending` | `false` = critical 进队列、priority 降到 50 |
 | 8 | `idle_fill_s` | `10.0` | `_idle_ready`（只管 info） | `0` = info 随时可补（仍过 `_gap_ready` 与队列） |
 | 9 | `info_channel` | `"voice"` | `_speak` 的 info 降气泡 | 改成 `"bubble"` = info 档只弹气泡不出声 |
@@ -724,12 +724,12 @@ git grep -n "reload trace" -- arbiter.py  # 表 C 的 8 个 reason
 1. **先确认这一帧有没有候选**：找 `arbiter: fresh=[…] derived=[…]`。
    - 完全没有这行 → 要么安静帧（#10 早退），要么 `debug_log` 为 false，要么帧不是 `ok`（#1 静默）。
 2. **看 `arbiter: pick critical=… warning=… info=…`**：这一帧每档选中了谁（`None` = 没候选）。
-3. **看 `drop` 行**：reason 直接告诉你是哪道闸（查 见设计文档 表 A）。
+3. **看 `drop` 行**：reason 直接告诉你是哪道闸（查 §6 表 A）。
    - 行尾有 ` -> enqueued` → 它进了队列，问题变成"队列里那句为什么没出口"（查 `expire` / `discard` / `clear_queue`）。
    - 没有 ` -> enqueued` 且 id 不在 `DEFERRABLE` → 它就是**丢了**，不会再有第二次。
 4. **看 `speak` 行**：真说出口的那句（带 `level` 和原文）。没有 `speak` 却有 `pick` →
-   说明卡在 见设计文档（静默窗/预算）或出口分支（gap/队列）。
-5. **还是没有** → 查 见设计文档 的静默表：`dup`、非锚点 `seen`、`_enqueue` 的非 DEFERRABLE 过滤、
+   说明卡在 §2.3（静默窗/预算）或出口分支（gap/队列）。
+5. **还是没有** → 查 §6.4 的静默表：`dup`、非锚点 `seen`、`_enqueue` 的非 DEFERRABLE 过滤、
    detector 边沿没成立。这些**本来就不会留日志**。
 
 ### 8.2 三个真实例子
@@ -764,7 +764,7 @@ speak you_assisted level=warning text="协助伤害攒到四百了。"
 
 反推：`warning` 分支的条件是 `_gap_ready(now) and not self._queue`。此刻间隔**已经**到了，
 但队列里还有 1 条 → `queue_not_empty(n=1)`；`crew_dead` 不在 `DEFERRABLE`，所以**没有**
-` -> enqueued`，它是真的丢了。这一帧最后走的是 见设计文档 第 12 步的"队列补说"，把旧的
+` -> enqueued`，它是真的丢了。这一帧最后走的是 §2.1 第 12 步的"队列补说"，把旧的
 `you_assisted` 说出来了。
 玩家视角：听到的是上一句攒到多少，新发生的"车组阵亡"被吞掉。
 （`tests/test_arbiter_logging.py` 的 `test_reason_queue_not_empty` 断言 `n=1`。）

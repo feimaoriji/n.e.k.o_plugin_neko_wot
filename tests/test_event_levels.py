@@ -2,7 +2,7 @@
 
 这一批用例守的是"**档位只有一个真相**"，四件事：
 
-1. **成员精确**：三档各自的 id 集合逐条比对任务书 G1 —— 多一个少一个都红；
+1. **成员精确**：三档各自的 id 集合逐条比对规格 G1 —— 多一个少一个都红；
 2. **数值固定**：``LEVEL_PRIORITY`` 就是 90 / 50 / 10，键必须是那三个档位常量
    （不许出现字面量 ``"critical"`` 之外的第四种写法）；
 3. **覆盖完整**：``PRIORITY``（档内排序）与 ``DERIVED_EVENT_IDS``（派生层合成）里的
@@ -19,7 +19,7 @@ import sdk_stub
 _pkg = sdk_stub.load_plugin_module()
 arbiter_mod = _pkg.arbiter
 
-# 任务书 G1 的三档成员，**在测试里写死一份**（不跟实现互抄）：实现改表，这里先红。
+# 规格 G1 的三档成员，**在测试里写死一份**（不跟实现互抄）：实现改表，这里先红。
 # v2.12 / US-003 补登 4 个 id：fire_out → info；module_damaged / crew_dead /
 # ammo_low → warning（它们本来就在 phrases.json 里，只是 US-002 建表时漏了档位）。
 CRITICAL_IDS = frozenset({"you_died", "battle_end", "on_fire", "hp_critical", "you_killed"})

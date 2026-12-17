@@ -1,8 +1,21 @@
 [project]
 name = "neko_wot"
-version = "0.1.0"
+version = "0.1.1"
 requires-python = ">=3.11"
 dependencies = []
+
+# 打包排除本机生成物 / IDE 配置（`neko-plugin build` 的 `[tool.neko.build]` 规则）。
+# ⚠️ 这些文件仍留在工作区（不删），只是不进 `.neko-plugin` 包：
+# `plugin.meta.json.bak_*` 是本地备份、`profiles*.toml` 是开发机调参、`.idea`/`.vscode`
+# 带本机绝对路径。发布包只该有运行时文件。
+#
+# 2026-12-07（审计 P2-8）：`tests` / `docs` / `tools` 是开发资料，也不是运行时依赖 ——
+# 已发布的 0.1.0 包里带了整套 `tests/` 与 `docs/`，也带进了开发机的绝对路径与内部措辞，
+# 所以这里显式排除。规则按目录名逐级匹配（`build_rules._matches_excluded_dir`），
+# 且只影响本仓库的包体，不改 CLI。
+[tool.neko.build]
+exclude_dirs = [".idea", ".vscode", "profiles", "tests", "docs", "tools"]
+exclude_files = ["plugin.meta.json.bak_*", "profiles.toml"]
 
 # 只给开发/验收用：不进 vendor/，不进发布包，运行期依赖仍然是 []。
 [dependency-groups]

@@ -242,7 +242,7 @@ def test_new_battle_clears_the_shared_cooldown_and_counters():
 
 # ============================================================ f) 优先级表/未知档
 def test_rank_table_and_unknown_tiers_follow_the_spec():
-    """f) rank 表逐档对任务书；未知档位 rank=0，冷却内一律拦。"""
+    """f) rank 表逐档对规格；未知档位 rank=0，冷却内一律拦。"""
     assert arbiter_mod.RELOAD_DETAIL_TIER_RANK == {
         "shell_swap": 7,
         # v2.50：快装换弹种与慢装同 rank（同一件事，只是快慢）

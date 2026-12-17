@@ -9,7 +9,7 @@ ENEMY_LOW_AT = 2             # team.enemy_alive ≤ 2 → "对面快清完了"
 TEAM_BEHIND_AT = -3          # 我方存活 - 敌方存活 ≤ -3 → "我们这边落后了"
 TEAM_BEHIND_MAX_PER_BATTLE = 2   # 落后提醒每局最多两次（回落再成立算一次）
 
-# v2.64（用户 2026-11-22 19:2x）：``team_numbers`` 的**跨档翻转**豁免 15 秒同类冷却，
+# v2.64（作者 2026-11-22 19:2x）：``team_numbers`` 的**跨档翻转**豁免 15 秒同类冷却，
 # 但翻转本身也有每局额度 —— 局面反复横跳时不能靠翻转把播报刷成每 3 秒一句。
 # 额度**只在真说出口时扣**（与 v2.55 低效整梭同一口径），换局归零。
 TEAM_NUMBERS_FLIP_MAX_PER_BATTLE = 6
@@ -56,12 +56,12 @@ NUMBERS_MIN_GAP_S = 3.0
 # 这两个 id 由派生层从 ``team`` 计数合成 —— 是"别人打掉的车"，不是游戏里的本人战果。
 TEAM_EVENT_IDS = frozenset({"enemy_killed", "ally_killed"})
 
-# 剩余时间：**只认一个键** —— ``arena.time_left``（DATA_PROTOCOL 见设计文档，mod v1.27 起
+# 剩余时间：**只认一个键** —— ``arena.time_left``（DATA_PROTOCOL #2.2，mod v1.27 起
 # 写端显式给整数剩余秒）。**故意不做别名表**（``timeLeft`` / ``remaining`` /
 # ``seconds_left`` 之类）：写端只写这一个名字，多认一个键就多一份"把别的字段误当
 # 剩余秒"的风险，而读错的倒计时比没有更糟。
 #
-# ⛔ 红线（用户拍板）：**读不到 ``time_left`` 就一条都不报**（缺键 ≠ 剩余 0，≠ 时间到）；
+# ⛔ 硬约束（作者拍板）：**读不到 ``time_left`` 就一条都不报**（缺键 ≠ 剩余 0，≠ 时间到）；
 # 绝不用 ``period`` / ``periodLength`` / ``phase`` 反推剩余时间（推算要知道开局时刻，
 # 一局从加载就开表、BR/重生模式还会中途跳相位 → 必然偏）。
 #
@@ -77,11 +77,11 @@ ARENA_OVERTIME_KEY = "overtime"
 # 修正量，实测该量从定义上就不该存在）。结果"右边挨了一下"取决于车头朝哪个世界方向。
 #
 # 定标报告：mod 仓 ``docs/HIT_DIRECTION.md``（7 个实测样本，最大残差 0.92°）。
-#   见设计文档 结论：``hitDirYaw`` 是世界系**从攻击者指向我**的入射方向，与 ``atan2(dx, dz)``
+#   #1 结论：``hitDirYaw`` 是世界系**从攻击者指向我**的入射方向，与 ``atan2(dx, dz)``
 #           同系同号，``hitDirYaw == bearing_to_attacker + π``；
-#   见设计文档 公式：``rel_deg = degrees(wrap_pi(hitDirYaw + pi - hull_yaw))``
+#   #5 公式：``rel_deg = degrees(wrap_pi(hitDirYaw + pi - hull_yaw))``
 #           （0 = 正前方，+90 = 右，±180 = 后，-90 = 左）；
-#   见设计文档 第 2 条（**2026-11-08 已标定**，单边标定）："+90 = 右手边"成立，证据链：
+#   #6 第 2 条（**2026-11-08 已标定**，单边标定）："+90 = 右手边"成立，证据链：
 #           ① ``AvatarInputHandler/cameras.py:535-542`` ``_vec3fFromYawPitch`` 返回
 #              ``(cosPitch*sinYaw, ..., cosPitch*cosYaw)`` → ``forward(yaw) = (sin, cos)``，
 #              +yaw 朝 +X 转；
@@ -124,10 +124,10 @@ HIT_DIRECTION_TIER_PREFIX = "sector:"
 # ==================================================== v2.23 / M3 前线 / 整局倒计时
 #
 # 一句话：``time_low``（v2.4）只认 ``arena.time_left``，而**前线局那个键整局都不存在**
-# （DATA_PROTOCOL 见设计文档 注 3：客户端只给 ``periodEndTime`` / ``periodLength`` 这类
-# **绝对时间**，写端按红线不做减法反推）→ 前线一局都不会说倒计时。
+# （DATA_PROTOCOL #4.2 注 3：客户端只给 ``periodEndTime`` / ``periodLength`` 这类
+# **绝对时间**，写端按硬约束不做减法反推）→ 前线一局都不会说倒计时。
 # mod v1.40 补了 ``arena.t_left`` / ``t_src`` / ``t_period``：写端照客户端自己的口径
-# ``max(0, periodEndTime - serverTime)`` 每 tick 现算，**是推导值**（协议 见设计文档）。
+# ``max(0, periodEndTime - serverTime)`` 每 tick 现算，**是推导值**（协议 #2.2）。
 #
 # 读端只用它做**播报**，四道闸缺一条就不用（见 ``_countdown_step``）：
 #   ① 取不到（None / 缺键 / 非数字）→ 跳过，**不是 0**；
@@ -142,7 +142,7 @@ HIT_DIRECTION_TIER_PREFIX = "sector:"
 ARENA_T_LEFT_KEY = "t_left"
 ARENA_T_SRC_KEY = "t_src"
 ARENA_T_PERIOD_KEY = "t_period"
-# 写端只在"用服务器时钟算出来的"时候才写这个值（协议 见设计文档：``"server_clock" | null``）。
+# 写端只在"用服务器时钟算出来的"时候才写这个值（协议 #2.2：``"server_clock" | null``）。
 ARENA_T_SRC_SERVER_CLOCK = "server_clock"
 
 # 这一句由哪条链路供数（写进 ``speak`` / ``drop`` 行的 ``src=`` 尾巴）：
@@ -157,7 +157,7 @@ TIME_SRC_EVENT_IDS = frozenset({"time_low", "countdown"})
 #   ① 三档共用一条下降沿链与同一把"本局已加时"锁，拆成三个 id 就要在
 #      EVENT_LEVELS / PRIORITY / DERIVED_EVENT_IDS / 冷却表里各抄三份；
 #   ② 额度模型与 ``time_low`` 不同（``time_low`` 一局 1 句；这里是 3 档、另外一把锁），
-#      挂到 ``time_low`` 下面会让 ``_commit`` 的分支把两套额度搅在一起（任务书 D 点名不许）；
+#      挂到 ``time_low`` 下面会让 ``_commit`` 的分支把两套额度搅在一起（规格 D 点名不许）；
 #   ③ 日志里 ``speak countdown ...`` 一眼能看出是倒计时链，``time_low`` 保持原样。
 COUNTDOWN_EVENT_ID = "countdown"
 # (阈值秒, tier)。**tier 名就是 phrases.json 里的档名**，改一个等于改话术，两处一起改。
@@ -167,5 +167,5 @@ COUNTDOWN_TIERS: tuple[tuple[float, str], ...] = (
     (30.0, "countdown_30s"),
 )
 COUNTDOWN_TIER_SET = frozenset(tier for _seconds, tier in COUNTDOWN_TIERS)
-# 一局总上限 = 档位数（"一局最多 3 句"，见任务书 C）。
+# 一局总上限 = 档位数（"一局最多 3 句"，见规格 C）。
 COUNTDOWN_MAX_LINES = len(COUNTDOWN_TIERS)

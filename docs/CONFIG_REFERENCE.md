@@ -11,6 +11,10 @@
 | --- | --- | --- |
 | `dry_run` | `true` | 只打 `[dry-run]` 日志，不推送 |
 | `state_path` | `""` | 空 = 走协议默认路径 |
+| `auto_scan` | `true` | v2.80：找不到游戏时是否扫描**本地固定盘**的常见目录（只接受 `GetDriveTypeW == 3`，整段 0.8 秒预算、单目录最多 2000 项、结果缓存 5 分钟）。关掉 = 跳过扫描段和内置常见路径，只查配置 / 启动器 `preferences.xml` / 注册表；`probe()` 会返回 `scan_skipped=true` 并写 note。面板「配置 → mod 安装」有同名开关 |
+| `mod_auto_check` | `true` | 阶段 2（0.1.1）：打开面板「mod 安装」页时是否**自动查一次最新版**（只查不装）。`true` = 读发布源的版本索引（GitHub 一步：`releases/latest/download/latest.json` 稳定别名，302 到资产；Gitee 两步：OpenAPI 取 `tag_name` → 该 tag 的 `latest.json`），每个响应 ≤256 KB、单次超时 30 秒，有新版就在卡片顶部显示「发现新版 vX」+「更新」按钮；**不下载发布包、不写游戏目录、不安装**。`false` = 一个请求都不发（手动点「检查更新」照常可用）。脏值回落 `true` |
+| `mod_channel` | `auto` | 阶段 2：mod 发布源渠道。`auto` = 先 Gitee 再 GitHub（谁通就用谁，`latest.json` 的 `urls[]` 由发布者保证两份一致）；`gitee` / `github` = 只认那一个源（那个源挂了检查就失败）。非法值回落 `auto`（赌一个源比两个都试更容易"永远检查失败"） |
+| `wot_game_dir` | `""` | **游戏根目录**（阶段 1 新增，面板「mod 安装」页的「填入游戏目录」写的就是它）。空 = 不指定，按「启动器配置 → 卸载信息 / 注册表 → 盘符剪枝扫描 → 常见路径」自动找（v2.80 起启动器 `preferences.xml` 是首选精确来源）；自动找不准时（移动硬盘 / 绿色版 / 国服与外服两个客户端）填 `D:\Games\World_of_Tanks` 这种绝对路径。**两种用途都从它出发**：① 只读体检（读 `version.xml`、数 `res_mods\<版本>\scripts\client\gui\mods` 里的文件）；② 阶段 2（0.1.1）起，一键安装 / 更新 / 卸载 mod 的**写入根** —— 只写/删 `res_mods\<版本>\scripts\client\gui\mods` 下那 9 个 mod 文件 + `LICENSE.txt` + `mod_manifest.json`（共 11 项），写前备份、失败回滚、不删目录，其余目录一个字节都不碰。它本身**不**触发联网（联网只发生在「检查更新」和确认后的「安装」两步，可用 `mod_auto_check` 关掉自动检查）；也不启动游戏。脏值（非字符串 / 空白）当空串处理，不会让插件起不来；**不在**面板可写白名单里（自由文本路径不适合滑块/开关那套 schema，走 `set_game_dir` 动作写）。面板保存这个值时会先校验目录像不像游戏根（有 `version.xml` 或 `res_mods`）：不像就**直接报错、不写配置**；配置文件里手填的坏值不会被拒收，但体检会明确标出「配置的游戏目录无效、已回退自动查找」 |
 | `poll_interval_s` | `0.25` | tick（1s）内的采样间隔 |
 | `stale_seconds` | `5.0` | `ts` 超过这个时间就当游戏没在跑 |
 | `min_gap_s` | `2.0` | 两句播报之间的全局最小间隔（被拦下的句子进排队，最多 3 条、时效 4 秒） |
@@ -51,6 +55,15 @@
 | `assist_quiet_s` | `3.0` | **协助播报静默**（v2.34，实测初值）：任意一条协助说出口后这么多秒内不再说协助；**平铺一条阈值，不按车辆等级/伤害分档**（等级跨度太大，不能一概而论）。静默期内协助事件增加也不会重置伤害窗口的计时/deadline。`0` = 回落到原表 `15` 秒；上限 `60`，越界裁剪；写错回退 `3.0` |
 | `shot_hit_in_report` | `true` | **整梭播报里要不要带「中」**（v2.37，用户："实战发现'中'太吵了可能还是 X 穿 X 这样最好"）。`true` = 三层口径（`五发四中一穿，620。`；v2.45 起「中」= 命中总数、含穿透）；`false` = 忽略"中"，退回「X发X穿」（`五发一穿，620。`），并留一行 `drop you_shot reason=hit_in_report_off`（只写日志、不播报）。⛔ 只影响"未穿 + 穿同时存在"那一档：`clip_hit_no_pen`（零穿）与空梭分级口径不动；写错回退 `true` |
 | `replay_silent` | `true` | **回放（录像）期间完全静音**（v2.76，默认**开**）：`state.json` 顶层 `replay == true` 的帧**一个 cue 都不产生**（`battle_start` / `you_*` / `team_*` / `battle_end` 全部，含结算），也**不写战绩账本**（`neko_battles.jsonl` 不追加，避免回放污染「均伤」等统计）；去重 / 派生基线 / 换局等内部状态**照常推进**，每次进回放只打一行 `replay_silent: on (帧内 replay=True → 全程静音)`。`false` = 完全回到 v2.75 的行为（回放里的 `battle_end` 结果仍可播，其余照旧靠回放三键 null 挡）。脏值回落 `true`（读不懂时按"静音"那一侧） |
+
+## mod 安装 / 卸载的失败安全（0.1.1）
+
+- **写集白名单固定 11 项**：9 个 mod 文件 + `LICENSE.txt` + `mod_manifest.json`。发布包 manifest 里
+  出现别的名字 → 整包拒绝（`unexpected_file`），一个文件都不写；卸载遇到越界名 → 跳过不删、
+  名字进 `skipped` 与 `notes`。
+- **本地 manifest 里只要有一个带路径的名字**（例如 `sub/evil.pyc`）→ `read_installed_manifest`
+  整份解析失败（返回 `None`）→ 卸载**一个文件都不删**，只回一句"没找到可读的 mod_manifest.json"。
+  这是刻意的 fail-safe：宁可让玩家手动清，也不拿一份看不懂的清单去删文件。
 
 ## 代码常量（**不是配置键**，只能改代码）
 

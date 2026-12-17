@@ -1,6 +1,6 @@
 """受击方向纯函数族：世界系来弹角 → 相对车体方位 → 方位档位 → 话术。
 
-公式照抄 mod 仓 ``docs/HIT_DIRECTION.md 见设计文档``
+公式照抄 mod 仓 ``docs/HIT_DIRECTION.md #5``
 （``rel_deg = degrees(wrap_pi(yaw + pi - hull_yaw))``），一条都不改；
 档位边界全部读 :mod:`.config_arena` 里的常量。无状态、不写日志、不取时钟。
 """
@@ -37,7 +37,7 @@ def _finite_float(value: object) -> float | None:
 def _hit_yaw_deg(payload: object) -> float | None:
     """``you_hit.payload`` → 来弹方向（**度**，世界系「攻击者 → 我」），取不到就 ``None``。
 
-    v2.24 / 被夹击判据的**唯一方向源**。协议 见设计文档 的优先级，一点不改：
+    v2.24 / 被夹击判据的**唯一方向源**。协议 #5.1 的优先级，一点不改：
 
     1. ``yaw_deg``（同一个量的度数版，数字）→ 直接用；
     2. 否则 ``yaw``（**弧度**，数字）→ ``math.degrees(yaw)``；
@@ -102,9 +102,9 @@ def _directions_spread(hits: list[tuple[float, float | None, float | None]]) -> 
 
 
 # ---------------------------------------------------------------- v2.4 新话术
-# ---- v2.22 / M1：受击方位（照抄 mod 仓 HIT_DIRECTION.md 见设计文档，别自己推）----
+# ---- v2.22 / M1：受击方位（照抄 mod 仓 HIT_DIRECTION.md #5，别自己推）----
 def wrap_pi(angle: float) -> float:
-    """归一化到 ``(-pi, pi]``（``HIT_DIRECTION.md 见设计文档`` 原文实现）。"""
+    """归一化到 ``(-pi, pi]``（``HIT_DIRECTION.md #5`` 原文实现）。"""
     value = math.fmod(float(angle) + math.pi, 2.0 * math.pi)
     if value <= 0.0:
         value += 2.0 * math.pi
@@ -114,7 +114,7 @@ def wrap_pi(angle: float) -> float:
 def _hit_relative_deg(payload: dict[str, Any]) -> float | None:
     """``you_hit.payload`` → 敌方相对**我车体**的方位角（度，``(-180, 180]``）。
 
-    ``HIT_DIRECTION.md 见设计文档`` 的公式，一点不改：
+    ``HIT_DIRECTION.md #5`` 的公式，一点不改：
 
     ``rel_deg = degrees(wrap_pi(yaw + pi - hull_yaw))``
 
